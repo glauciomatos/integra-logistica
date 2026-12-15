@@ -319,8 +319,6 @@ function vazio(icone: string, textoHtml: string) {
 // ---------------------------------------------------------------- páginas
 function paginaDashboard() {
   const papel = PAPEIS_PADRAO[estado.perfil.papel];
-  const itensMvp = TODOS.length;
-  const prontos = TODOS.filter((i) => situacao(i).tipo === "ok").length;
   const amb = (titulo: string, icone: string, href: string, textoAmb: string, selo: string) =>
     `<a class="ambiente" href="#${href}"><b>${ic(icone)} ${titulo}</b><small>${textoAmb}</small><span class="selo" style="align-self:flex-start">${selo}</span></a>`;
   const ind = (rotulo: string, icone: string, valor: string | number, faixa: string, nota: string) =>
@@ -342,11 +340,10 @@ function paginaDashboard() {
       ${amb("Aprendizagem", "GraduationCap", "/aprendizagem/trilhas", "Biblioteca, trilha, exercícios, avaliações, estudos de caso e simulações.", "Disponível")}
     </div>
   </section>
-  <section aria-label="Indicadores de resumo" class="grade g4" style="margin-bottom:20px">
+  <section aria-label="Indicadores de resumo" class="grade g3" style="margin-bottom:20px">
     ${ind("Calculadoras disponíveis", "Calculator", CALCULADORAS.length, "--destaque", "12 técnicas + 4 dos materiais")}
     ${ind("Indicadores na biblioteca", "Gauge", INDICADORES.length, "--ok", `Cálculos salvos: ${estado.historico.length}`)}
     ${ind("Ferramentas favoritas", "Star", estado.favoritos.length, "--atencao", "Marque com a estrela")}
-    ${ind("Módulos prontos", "LayoutDashboard", `${prontos}/${itensMvp}`, "--primaria", "Nesta versão em arquivo único")}
   </section>
   <div class="grade g2">
     <section class="cartao" aria-labelledby="t-fav">
