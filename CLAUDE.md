@@ -28,6 +28,9 @@ Toda a interface é em **português do Brasil**. O nome provisório é "Integra 
 - Cadastros nunca são apagados: use `ativo = false`. Relações com histórico usam `onDelete: Restrict`.
 - Temas por `data-tema` no `<html>`: `automatico`, `marinho-claro`, `marinho-escuro`, `roxo-escuro`. Cores só via tokens (`bg-superficie`, `text-destaque`…), nunca hex no componente.
 
+- Calculadoras: `src/lib/calculadoras` (puro). Cada calculadora traz `verificacao` (casos esperados) usada nos testes e no botão "Conferir os cálculos". Nova fórmula só com fonte (material ou referência em `fontes.ts`) e caso de verificação.
+- App HTML de arquivo único: `html-app/` (app.ts, estilo.css, modelo.html) + `scripts/gerar-html.mjs`; reusa calculadoras, menu e perfis de `src/lib`. Sem recursos externos (CSP bloqueia rede).
+
 ## Convenções de código
 - Nomes de domínio em português (arquivos, funções, tabelas). Tabelas em snake_case via `@@map`.
 - Lógica pura em `src/lib/**` sem acesso a banco, para teste unitário. Acesso a banco só em arquivos com `import "server-only"`.
@@ -40,3 +43,4 @@ Toda a interface é em **português do Brasil**. O nome provisório é "Integra 
 - `npm run test:integracao` — banco de teste (`.env.test`, banco terminado em `_test`).
 - `npm run test:e2e` — Playwright (sobe servidor na porta 3100 com o banco de teste). Em ambiente sem download de navegador, defina `CHROMIUM_PATH`.
 - `npm run db:migrate` / `db:deploy` / `db:seed`.
+- `npm run html` — gera `dist-html/integra-logistica.html`. `npm run test:html` — gera e testa o app HTML (desktop, celular, offline).

@@ -26,6 +26,11 @@ todos com a senha de `SEED_ADMIN_PASSWORD`. Troque as senhas depois do primeiro 
 - `npm run test:integracao` — testes no banco de teste.
 - `npm run test:e2e` — testes de interface (desktop e celular). Primeira vez: `npx playwright install chromium`.
 
+## App HTML de arquivo único (sem servidor)
+- Para usar: abra `integra-logistica.html` em qualquer navegador moderno (Chrome, Edge, Safari, Firefox), no computador ou no celular. Não precisa de internet nem de instalação.
+- Os dados (histórico, favoritos, tema, perfil) ficam só naquele navegador. Use Configurações → Exportar dados para guardar uma cópia.
+- Para gerar de novo a partir do código: `npm install` e `npm run html` (saída em `dist-html/`).
+
 ## Produção (resumo; guia completo na etapa 7)
 `npm run build`, `npm run db:deploy` e `npm start`, com `NODE_ENV=production` e HTTPS obrigatório (o cookie de sessão é `Secure` em produção).
 Backup diário do PostgreSQL (`pg_dump`) com retenção definida pelo responsável.

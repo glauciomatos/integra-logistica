@@ -16,7 +16,9 @@
     "test": "vitest run",
     "test:integracao": "dotenv -e .env.test -- sh -c \"prisma migrate deploy && prisma db seed && vitest run -c vitest.integracao.config.mts\"",
     "test:e2e": "playwright test",
-    "verificar": "npm run lint && npm run typecheck && npm test"
+    "verificar": "npm run lint && npm run typecheck && npm test",
+    "html": "node scripts/gerar-html.mjs",
+    "test:html": "node scripts/gerar-html.mjs && playwright test -c playwright.html.config.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.20",
@@ -47,6 +49,7 @@
     "@types/react-dom": "^19",
     "dotenv": "^18.0.10",
     "dotenv-cli": "^11.1.0",
+    "esbuild": "^0.28.2",
     "eslint": "^10",
     "eslint-config-next": "16.5.1",
     "tailwindcss": "4.3.3",

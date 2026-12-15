@@ -38,6 +38,13 @@ PostgreSQL (Prisma 7)
 | PWA | Manifesto, ícones e service worker que guarda só arquivos estáticos e a página offline. Páginas com dados da empresa não são guardadas no aparelho |
 | Cabeçalhos de segurança | nosniff, X-Frame-Options DENY, Referrer-Policy, Permissions-Policy |
 
+## App HTML de arquivo único (etapa 2)
+Decisão do usuário (15/12/2026): enquanto não há publicação, o app é entregue como um HTML único. O build (`scripts/gerar-html.mjs`)
+empacota com esbuild `html-app/app.ts` + `src/lib/calculadoras` + `src/lib/navegacao.ts` + `src/lib/acesso/permissoes.ts`,
+injeta os temas de `globals.css` e só os ícones Lucide usados. Rotas por `#/caminho`, estado em localStorage (`integra-logistica:v1`)
+saneado ao carregar e ao importar backup, todo texto do usuário escapado, CSP sem acesso à rede. Não há segurança real nem
+dados compartilhados nessa versão: isso fica com a versão Next.js + PostgreSQL.
+
 ## Integrações pendentes
 - **Assistente Inteligente de Logística**: sem API configurada. A tela de configurações mostra "pendente de configuração". A chave (`AI_API_KEY`) ficará só no servidor, numa camada `src/lib/ia/` a criar.
 - **Consulta de NF-e**: a plataforma só validará o formato da chave de 44 dígitos.
