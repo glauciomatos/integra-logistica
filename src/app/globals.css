@@ -1,26 +1,162 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* =========================================================
+   Identidade visual — três variações de tema
+   marinho-claro (padrão), marinho-escuro e roxo-escuro.
+   "automatico" segue o claro/escuro do sistema operacional.
+   ========================================================= */
+
+:root,
+[data-tema="marinho-claro"] {
+  --fundo: #f3f6fa;
+  --superficie: #ffffff;
+  --superficie-2: #edf2f8;
+  --texto: #0f1b2d;
+  --texto-suave: #55657c;
+  --borda: #d5deea;
+  --primaria: #0b2545;
+  --primaria-texto: #ffffff;
+  --destaque: #1f6fe0;
+  --destaque-texto: #ffffff;
+  --destaque-suave: #e2edff;
+  --ok: #1a7f45;
+  --ok-suave: #e3f5ea;
+  --atencao: #a86b00;
+  --atencao-suave: #fff4d6;
+  --critico: #b3261e;
+  --critico-suave: #fdecea;
+  --menu-fundo: #0b2545;
+  --menu-texto: #c4d2e6;
+  --menu-titulo: #7f97b8;
+  --menu-ativo-fundo: #1f6fe0;
+  --menu-ativo-texto: #ffffff;
+  --foco: #1f6fe0;
+  color-scheme: light;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+[data-tema="marinho-escuro"] {
+  --fundo: #091322;
+  --superficie: #0f1d31;
+  --superficie-2: #15263f;
+  --texto: #e8eef7;
+  --texto-suave: #9db0c9;
+  --borda: #22385a;
+  --primaria: #4f8ff7;
+  --primaria-texto: #06101f;
+  --destaque: #4f8ff7;
+  --destaque-texto: #06101f;
+  --destaque-suave: #142a4d;
+  --ok: #4cc27f;
+  --ok-suave: #12301f;
+  --atencao: #f2c14e;
+  --atencao-suave: #3a2d0b;
+  --critico: #ff7b6b;
+  --critico-suave: #3a1c18;
+  --menu-fundo: #060e1a;
+  --menu-texto: #b5c4da;
+  --menu-titulo: #6c82a3;
+  --menu-ativo-fundo: #1f4fa3;
+  --menu-ativo-texto: #ffffff;
+  --foco: #7fb0ff;
+  color-scheme: dark;
+}
+
+/* Tema alternativo inspirado no app de PCP de referência */
+[data-tema="roxo-escuro"] {
+  --fundo: #0b0b14;
+  --superficie: #191927;
+  --superficie-2: #201e2d;
+  --texto: #f4f2fb;
+  --texto-suave: #aaa9bd;
+  --borda: #302d48;
+  --primaria: #7954f6;
+  --primaria-texto: #ffffff;
+  --destaque: #875cff;
+  --destaque-texto: #ffffff;
+  --destaque-suave: #30234e;
+  --ok: #35d6a4;
+  --ok-suave: #123528;
+  --atencao: #ffb347;
+  --atencao-suave: #3a2a12;
+  --critico: #fa496b;
+  --critico-suave: #3a1621;
+  --menu-fundo: #11101b;
+  --menu-texto: #c9c6da;
+  --menu-titulo: #77748a;
+  --menu-ativo-fundo: #7651ed;
+  --menu-ativo-texto: #ffffff;
+  --foco: #b69cff;
+  color-scheme: dark;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  [data-tema="automatico"] {
+    --fundo: #091322;
+    --superficie: #0f1d31;
+    --superficie-2: #15263f;
+    --texto: #e8eef7;
+    --texto-suave: #9db0c9;
+    --borda: #22385a;
+    --primaria: #4f8ff7;
+    --primaria-texto: #06101f;
+    --destaque: #4f8ff7;
+    --destaque-texto: #06101f;
+    --destaque-suave: #142a4d;
+    --ok: #4cc27f;
+    --ok-suave: #12301f;
+    --atencao: #f2c14e;
+    --atencao-suave: #3a2d0b;
+    --critico: #ff7b6b;
+    --critico-suave: #3a1c18;
+    --menu-fundo: #060e1a;
+    --menu-texto: #b5c4da;
+    --menu-titulo: #6c82a3;
+    --menu-ativo-fundo: #1f4fa3;
+    --menu-ativo-texto: #ffffff;
+    --foco: #7fb0ff;
+    color-scheme: dark;
   }
 }
 
+@theme inline {
+  --color-fundo: var(--fundo);
+  --color-superficie: var(--superficie);
+  --color-superficie-2: var(--superficie-2);
+  --color-texto: var(--texto);
+  --color-texto-suave: var(--texto-suave);
+  --color-borda: var(--borda);
+  --color-primaria: var(--primaria);
+  --color-primaria-texto: var(--primaria-texto);
+  --color-destaque: var(--destaque);
+  --color-destaque-texto: var(--destaque-texto);
+  --color-destaque-suave: var(--destaque-suave);
+  --color-ok: var(--ok);
+  --color-ok-suave: var(--ok-suave);
+  --color-atencao: var(--atencao);
+  --color-atencao-suave: var(--atencao-suave);
+  --color-critico: var(--critico);
+  --color-critico-suave: var(--critico-suave);
+  --color-menu-fundo: var(--menu-fundo);
+  --color-menu-texto: var(--menu-texto);
+  --color-menu-titulo: var(--menu-titulo);
+  --color-menu-ativo-fundo: var(--menu-ativo-fundo);
+  --color-menu-ativo-texto: var(--menu-ativo-texto);
+  --font-sans: system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+html,
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--fundo);
+  color: var(--texto);
+}
+
+body {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Foco sempre visível para navegação por teclado */
+:focus-visible {
+  outline: 3px solid var(--foco);
+  outline-offset: 2px;
 }

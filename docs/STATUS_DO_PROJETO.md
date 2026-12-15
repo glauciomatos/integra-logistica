@@ -1,0 +1,52 @@
+# Status do projeto
+
+Atualizado em 15/12/2026 · **Etapa 1 (estrutura central) concluída.** Próxima: etapa 2 (calculadoras).
+
+## Etapa 1 — funcionalidades implementadas
+- Projeto Next.js 16 + TypeScript + Tailwind 4 + Prisma 7 + PostgreSQL, com migração inicial e seed.
+- Login com e-mail e senha (bcrypt), sessão no banco com token em cookie httpOnly, bloqueio após 5 falhas, saída.
+- Proteção de rotas (proxy + verificação no servidor em cada página e ação), página de acesso negado.
+- Multiempresa: vínculo usuário × empresa × perfil, empresa ativa na sessão, seletor de empresa no cabeçalho.
+- Quatro perfis padrão (Administrador, Gestor, Profissional, Estudante) com permissões configuráveis por empresa.
+- Layout: menu lateral (computador), gaveta e navegação inferior (celular), cabeçalho com busca, notificações e menu do usuário.
+- Dashboard: acesso aos três ambientes, indicadores de resumo com dados reais, atividades recentes, alertas, favoritos,
+  trilhas e atalhos de calculadoras (com estado vazio informando a etapa).
+- Visão geral com favoritos; atividades recentes (auditoria); notificações com "marcar como lidas".
+- Preferências: 4 temas (automático, azul-marinho claro e escuro, roxo escuro) salvos no usuário.
+- Minha conta: troca de senha com encerramento das outras sessões e notificação.
+- Administração: usuários (cadastrar, mudar perfil, inativar/reativar), perfis e permissões (matriz), dados da empresa e status das integrações.
+- Páginas "Em breve" para os módulos das próximas etapas, sem botões de ação.
+- PWA: manifesto, ícones, service worker e página offline.
+- Auditoria de operações relevantes e cabeçalhos de segurança.
+- Documentação: CLAUDE.md, ARQUITETURA, PLANO, MODELO_DE_DADOS, MATRIZ_DE_CONHECIMENTOS, INSTRUCOES_DE_INSTALACAO.
+
+## Testes realizados (15/12/2026)
+| Tipo | Comando | Resultado |
+| --- | --- | --- |
+| Lint e tipos | `npm run lint`, `npm run typecheck` | Sem erros |
+| Unitários (Vitest) | `npm test` | 43 de 43 passando |
+| Integração (banco de teste) | `npm run test:integracao` | 7 de 7 passando |
+| Interface (Playwright, desktop e celular) | `npm run test:e2e` | 17 de 17 passando |
+| Build de produção | `npm run build` | Sem erros |
+| Verificação visual | Capturas do dashboard em desktop, celular e tema roxo | Revisado; ajustes de iniciais, contraste do topo e atalhos por perfil feitos |
+
+Os testes de interface cobrem: redirecionamento sem login, validação do login, mensagem genérica de erro, menu por perfil,
+bloqueio de rotas sem permissão, página "Em breve" sem botões, 404, dashboard, busca, favoritos, tema persistente,
+cadastro de usuário com validação e persistência, inativação, proteção do perfil Administrador, retirada de permissão
+refletida no menu, dados da empresa com validação de CNPJ, gaveta e navegação inferior no celular sem rolagem horizontal.
+
+## Funcionalidades pendentes
+- Etapas 2 a 7 do plano (calculadoras, indicadores, aprendizagem, gestão, relatórios, publicação).
+- Row-Level Security no PostgreSQL como reforço do isolamento (hoje o isolamento é feito na camada de acesso do servidor).
+- Recuperação de senha por e-mail (depende de serviço de e-mail; não configurado).
+- Criação de perfis personalizados (hoje os 4 padrão são editáveis).
+- Assistente de IA e consulta de NF-e: pendentes de configuração externa.
+
+## Problemas identificados
+- O navegador do Playwright não pôde ser baixado neste ambiente; os testes usaram um Chromium já instalado via `CHROMIUM_PATH`.
+- `prisma migrate reset` exige autorização explícita; os testes de integração usam `migrate deploy` e dados com identificador único por execução.
+- Ainda sem repositório Git remoto: o código está salvo na pasta do projeto até o repositório ser criado.
+
+## Próximas atividades
+1. Etapa 2: 16 calculadoras com fórmula, premissas, exemplo, fonte e testes; atalhos e favoritos no dashboard.
+2. Enviar o código para o repositório assim que ele for criado.

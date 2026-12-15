@@ -1,9 +1,17 @@
 import type { NextConfig } from "next";
 
+// Decisão: Cache Components desativado. A plataforma é multiempresa e quase toda tela
+// depende da sessão; renderização dinâmica por requisição é mais simples e segura aqui.
+// Ver docs/ARQUITETURA.md.
+const cabecalhosSeguranca = [
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+];
+
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  poweredByHeader: false,
   turbopack: {
     rules: {
       "*.css": {
@@ -11,6 +19,9 @@ const nextConfig: NextConfig = {
         as: "*.css",
       },
     },
+  },
+  async headers() {
+    return [{ source: "/:path*", headers: cabecalhosSeguranca }];
   },
 };
 

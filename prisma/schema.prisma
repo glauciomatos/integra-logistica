@@ -1,0 +1,178 @@
+// Modelo de dados — Etapa 1 (estrutura central)
+// Convenções: nomes em português, tabelas em snake_case, toda tabela operacional tem empresa_id.
+// Cadastros não são excluídos fisicamente: usam "ativo = false".
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Empresa {
+  id           String   @id @default(cuid())
+  nome         String
+  documento    String?  @unique // CNPJ (opcional)
+  demonstracao Boolean  @default(false) // true = empresa fictícia para demonstração
+  ativo        Boolean  @default(true)
+  criadoEm     DateTime @default(now()) @map("criado_em")
+  atualizadoEm DateTime @updatedAt @map("atualizado_em")
+
+  vinculos     Vinculo[]
+  papeis       Papel[]
+  auditorias   RegistroAuditoria[]
+  notificacoes Notificacao[]
+
+  @@map("empresas")
+}
+
+model Usuario {
+  id               String    @id @default(cuid())
+  nome             String
+  email            String    @unique
+  senhaHash        String    @map("senha_hash")
+  ativo            Boolean   @default(true)
+  tentativasFalhas Int       @default(0) @map("tentativas_falhas")
+  bloqueadoAte     DateTime? @map("bloqueado_ate")
+  ultimoAcesso     DateTime? @map("ultimo_acesso")
+  tema             String    @default("automatico") // automatico | marinho-claro | marinho-escuro | roxo-escuro
+  criadoEm         DateTime  @default(now()) @map("criado_em")
+  atualizadoEm     DateTime  @updatedAt @map("atualizado_em")
+
+  vinculos     Vinculo[]
+  sessoes      Sessao[]
+  auditorias   RegistroAuditoria[]
+  notificacoes Notificacao[]
+  favoritos    Favorito[]
+
+  @@map("usuarios")
+}
+
+/// Papel (perfil de acesso). empresaId nulo = papel padrão do sistema, visível a todas as empresas.
+model Papel {
+  id        String   @id @default(cuid())
+  chave     String // administrador | gestor | profissional | estudante | personalizado
+  nome      String
+  descricao String?
+  sistema   Boolean  @default(false) // papéis padrão não podem ser excluídos
+  empresaId String?  @map("empresa_id")
+  empresa   Empresa? @relation(fields: [empresaId], references: [id], onDelete: Restrict)
+  ativo     Boolean  @default(true)
+  criadoEm  DateTime @default(now()) @map("criado_em")
+
+  permissoes PapelPermissao[]
+  vinculos   Vinculo[]
+
+  @@unique([empresaId, chave])
+  @@map("papeis")
+}
+
+model Permissao {
+  id        String @id @default(cuid())
+  chave     String @unique // ex.: gestao:ler
+  descricao String
+  grupo     String
+
+  papeis PapelPermissao[]
+
+  @@map("permissoes")
+}
+
+model PapelPermissao {
+  papelId     String    @map("papel_id")
+  permissaoId String    @map("permissao_id")
+  papel       Papel     @relation(fields: [papelId], references: [id], onDelete: Cascade)
+  permissao   Permissao @relation(fields: [permissaoId], references: [id], onDelete: Restrict)
+
+  @@id([papelId, permissaoId])
+  @@map("papel_permissoes")
+}
+
+/// Vínculo do usuário com uma empresa, com um papel. Um usuário pode ter vínculos com várias empresas.
+model Vinculo {
+  id        String   @id @default(cuid())
+  usuarioId String   @map("usuario_id")
+  empresaId String   @map("empresa_id")
+  papelId   String   @map("papel_id")
+  ativo     Boolean  @default(true)
+  criadoEm  DateTime @default(now()) @map("criado_em")
+
+  usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Restrict)
+  empresa Empresa @relation(fields: [empresaId], references: [id], onDelete: Restrict)
+  papel   Papel   @relation(fields: [papelId], references: [id], onDelete: Restrict)
+
+  @@unique([usuarioId, empresaId])
+  @@index([empresaId])
+  @@map("vinculos")
+}
+
+/// Sessão de login. Guarda apenas o hash SHA-256 do token; o token em si fica só no cookie httpOnly.
+model Sessao {
+  id             String   @id @default(cuid())
+  tokenHash      String   @unique @map("token_hash")
+  usuarioId      String   @map("usuario_id")
+  empresaAtivaId String?  @map("empresa_ativa_id")
+  expiraEm       DateTime @map("expira_em")
+  criadoEm       DateTime @default(now()) @map("criado_em")
+  ip             String?
+  agente         String?
+
+  usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@index([usuarioId])
+  @@map("sessoes")
+}
+
+/// Registro de operações relevantes (somente inclusão).
+model RegistroAuditoria {
+  id         String   @id @default(cuid())
+  empresaId  String?  @map("empresa_id")
+  usuarioId  String?  @map("usuario_id")
+  acao       String // ex.: login.sucesso, usuario.criar
+  entidade   String?
+  entidadeId String?  @map("entidade_id")
+  descricao  String
+  detalhes   Json?
+  ip         String?
+  criadoEm   DateTime @default(now()) @map("criado_em")
+
+  empresa Empresa? @relation(fields: [empresaId], references: [id], onDelete: Restrict)
+  usuario Usuario? @relation(fields: [usuarioId], references: [id], onDelete: Restrict)
+
+  @@index([empresaId, criadoEm])
+  @@index([usuarioId, criadoEm])
+  @@map("registros_auditoria")
+}
+
+model Notificacao {
+  id        String    @id @default(cuid())
+  empresaId String?   @map("empresa_id")
+  usuarioId String    @map("usuario_id")
+  tipo      String    @default("info") // info | sucesso | atencao | critico
+  titulo    String
+  mensagem  String
+  link      String?
+  lidaEm    DateTime? @map("lida_em")
+  criadoEm  DateTime  @default(now()) @map("criado_em")
+
+  empresa Empresa? @relation(fields: [empresaId], references: [id], onDelete: Restrict)
+  usuario Usuario  @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@index([usuarioId, lidaEm])
+  @@map("notificacoes")
+}
+
+/// Ferramentas favoritas do usuário (chave da rota/ferramenta).
+model Favorito {
+  id        String   @id @default(cuid())
+  usuarioId String   @map("usuario_id")
+  chave     String
+  criadoEm  DateTime @default(now()) @map("criado_em")
+
+  usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@unique([usuarioId, chave])
+  @@map("favoritos")
+}

@@ -1,0 +1,46 @@
+# Arquitetura
+
+## Visão geral
+Monólito modular em um único projeto Next.js: interface e servidor juntos, três ambientes como módulos
+que compartilham um núcleo (login, perfis, empresas, auditoria e, a partir da etapa 4, o mapa de conceitos
+que liga conteúdo, ferramenta, exercício e tela operacional). Banco PostgreSQL único, com isolamento por empresa.
+
+```
+Navegador (computador, tablet, celular / PWA)
+        │
+Next.js (App Router)
+ ├─ src/proxy.ts              verificação otimista de sessão (redireciona para /login)
+ ├─ src/app/(publico)         login, offline
+ ├─ src/app/(app)             área autenticada (layout com menu, cabeçalho e navegação inferior)
+ ├─ src/lib/acoes             Server Actions (validação Zod + sessão + permissão + auditoria)
+ ├─ src/lib/auth              sessão, senha, bloqueio, contexto de acesso
+ ├─ src/lib/acesso            catálogo de permissões e perfis, regras de proteção
+ ├─ src/lib/dados             consultas reutilizáveis (sempre com escopo de empresa/usuário)
+ └─ src/components            ui (genéricos), layout, dashboard
+        │
+PostgreSQL (Prisma 7)
+```
+
+## Decisões técnicas
+| Decisão | Motivo |
+| --- | --- |
+| Next.js 16.5, React 19, TypeScript | Versões estáveis atuais; um só projeto para telas e regras |
+| Cache Components **desativado** | Quase toda tela depende da sessão e da empresa; renderização dinâmica por requisição é mais simples e evita vazar dado entre usuários via cache |
+| Sessão própria em vez de Auth.js | Auth.js v5 segue em beta; a sessão própria é pequena, auditável e sem dependência externa: token de 256 bits no cookie httpOnly/SameSite=Lax/Secure, só o hash no banco, expiração de 12 h, revogação ao trocar senha ou inativar acesso |
+| bcrypt custo 12 | Hash de senha padrão de mercado; comparação com hash falso quando o e-mail não existe, para não revelar cadastros |
+| Bloqueio após 5 falhas por 15 min | Proteção contra tentativa de senha |
+| Permissões por papel, papéis por empresa | Perfis configuráveis por empresa; os 4 padrão são criados no seed |
+| Isolamento por `empresa_id` na camada de acesso | `exigirEmpresa` devolve a empresa ativa; toda consulta filtra por ela. Row-Level Security no PostgreSQL fica como reforço planejado (ver STATUS) |
+| Exclusão lógica + `onDelete: Restrict` | Nenhum cadastro com histórico pode ser apagado |
+| Auditoria somente inclusão | Login, falhas, troca de empresa, usuários, perfis e configurações |
+| Componentes próprios no padrão shadcn/ui | A CLI do shadcn depende de download externo; os componentes seguem o mesmo padrão (cva + tailwind-merge) e ficam no repositório |
+| Temas por variáveis CSS | Azul-marinho (padrão, claro/escuro) e roxo escuro (alternativo, inspirado no app de referência do usuário) |
+| PWA | Manifesto, ícones e service worker que guarda só arquivos estáticos e a página offline. Páginas com dados da empresa não são guardadas no aparelho |
+| Cabeçalhos de segurança | nosniff, X-Frame-Options DENY, Referrer-Policy, Permissions-Policy |
+
+## Integrações pendentes
+- **Assistente Inteligente de Logística**: sem API configurada. A tela de configurações mostra "pendente de configuração". A chave (`AI_API_KEY`) ficará só no servidor, numa camada `src/lib/ia/` a criar.
+- **Consulta de NF-e**: a plataforma só validará o formato da chave de 44 dígitos.
+
+## Ambientes
+Desenvolvimento (local, `.env`), teste (`.env.test`, banco `*_test`), homologação e produção (cada um com banco e `.env` próprios). Publicação em produção só com autorização do responsável.
