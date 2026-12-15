@@ -1,6 +1,16 @@
 # Status do projeto
 
-Atualizado em 15/12/2026 · **Etapas 1 e 2 concluídas.** Próxima: etapa 3 (biblioteca de indicadores).
+Atualizado em 15/12/2026 · **Etapas 1, 2 e 3 concluídas.** Próxima: etapa 4 (aprendizagem).
+
+## Etapa 3 — biblioteca de indicadores (no app HTML)
+- 10 indicadores (`src/lib/indicadores`): OTIF, OTD, giro, cobertura, acuracidade, taxa de ruptura, produtividade de separação,
+  ocupação, custo logístico e nível de serviço.
+- Cada ficha: definição, objetivo, fórmula, unidade, dados necessários, frequência (sugestão), exemplo, interpretação,
+  ações corretivas, sentido (maior/menor melhor ou faixa), indicadores relacionados, ligação com os materiais (quando existe) e fonte.
+- Cálculo na própria ficha: 4 cálculos novos (OTIF, OTD, ruptura, custo logístico em `calculadoras/indicadores.ts`) e
+  reaproveitamento das calculadoras da etapa 2 para os outros 6. Conferência dos cálculos e histórico também na ficha.
+- Integração: calculadora mostra link para a ficha do indicador; busca encontra indicadores; dashboard, atalhos e navegação inferior.
+
 
 ## Etapa 2 — calculadoras (app HTML de arquivo único)
 A pedido do usuário, a etapa 2 foi entregue como **app HTML de arquivo único** (`npm run html` → `dist-html/integra-logistica.html`),
@@ -47,6 +57,8 @@ continua no repositório e usa o mesmo motor de cálculo (`src/lib/calculadoras`
 | Build de produção | `npm run build` | Sem erros |
 | Etapa 2: unitários (motor de cálculo) | `npm test` | 76 de 76 passando (33 novos: números, catálogo, todos os casos de verificação, validação) |
 | Etapa 2: app HTML (Playwright, desktop e celular, offline) | `npm run test:html` | 13 de 13 passando |
+| Etapa 3: unitários (fichas e cálculos) | `npm test` | 91 de 91 passando |
+| Etapa 3: app HTML com indicadores | `npm run test:html` | 17 de 17 passando |
 | Verificação visual | Capturas do dashboard em desktop, celular e tema roxo | Revisado; ajustes de iniciais, contraste do topo e atalhos por perfil feitos |
 
 Os testes de interface cobrem: redirecionamento sem login, validação do login, mensagem genérica de erro, menu por perfil,
@@ -55,7 +67,8 @@ cadastro de usuário com validação e persistência, inativação, proteção d
 refletida no menu, dados da empresa com validação de CNPJ, gaveta e navegação inferior no celular sem rolagem horizontal.
 
 ## Funcionalidades pendentes
-- Etapas 3 a 7 do plano (indicadores, aprendizagem, gestão, relatórios, publicação).
+- Etapas 4 a 7 do plano (aprendizagem, gestão, relatórios, publicação).
+- Acompanhamento de indicadores ao longo do tempo (série histórica e gráfico) fica para a etapa 6 (relatórios).
 - Página de calculadoras na versão Next.js (o motor e os testes já estão prontos; falta a tela).
 - Row-Level Security no PostgreSQL como reforço do isolamento (hoje o isolamento é feito na camada de acesso do servidor).
 - Recuperação de senha por e-mail (depende de serviço de e-mail; não configurado).
@@ -70,5 +83,5 @@ refletida no menu, dados da empresa com validação de CNPJ, gaveta e navegaçã
 - Ainda sem repositório Git remoto: o código está salvo na pasta do projeto até o repositório ser criado.
 
 ## Próximas atividades
-1. Etapa 3: biblioteca de KPIs (OTIF, OTD, giro, cobertura, acuracidade, ruptura, produtividade, ocupação, custo logístico, nível de serviço).
+1. Etapa 4: biblioteca de conteúdos, trilha Recebimento e Expedição, exercícios, avaliações e estudos de caso a partir dos materiais.
 2. Enviar o código para o repositório assim que ele for criado.

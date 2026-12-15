@@ -2,6 +2,7 @@
 // Reaproveita o motor de cálculo, o catálogo de navegação e os perfis da versão Next.js.
 import {
   CALCULADORAS,
+  TODAS_CALCULADORAS,
   CATEGORIAS,
   campoVisivel,
   conferir,
@@ -16,13 +17,14 @@ import {
   type ValoresBrutos,
 } from "@/lib/calculadoras";
 import { MENU, type ItemMenu, type SecaoMenu } from "@/lib/navegacao";
+import { AREAS, INDICADORES, POLARIDADE, indicadorDoCalculo, indicadorPorSlug, type AreaIndicador, type Indicador } from "@/lib/indicadores";
 import { PAPEIS_PADRAO, PERMISSOES, type ChavePapel, type ChavePermissao } from "@/lib/acesso/permissoes";
 import { ICONES } from "./icones.gerado";
 
 // ---------------------------------------------------------------- utilidades
 const NOME_APP = "Integra Logística";
 const CHAVE = "integra-logistica:v1";
-const ETAPAS_CONCLUIDAS = 2;
+const ETAPAS_CONCLUIDAS = 3;
 const TOTAL_ETAPAS = 7;
 
 function esc(s: unknown) {
@@ -97,7 +99,7 @@ function brutosSeguros(v: unknown): ValoresBrutos {
 function sanear(bruto: unknown): Estado {
   const e = (bruto && typeof bruto === "object" ? bruto : {}) as Record<string, unknown>;
   const perfil = (e.perfil && typeof e.perfil === "object" ? e.perfil : {}) as Record<string, unknown>;
-  const slugs = new Set(CALCULADORAS.map((c) => c.slug));
+  const slugs = new Set(TODAS_CALCULADORAS.map((c) => c.slug));
   const tema = TEMAS.some((t) => t.id === e.tema) ? (e.tema as Estado["tema"]) : PADRAO.tema;
   const papel = (Object.keys(PAPEIS_PADRAO) as ChavePapel[]).includes(perfil.papel as ChavePapel) ? (perfil.papel as ChavePapel) : PADRAO.perfil.papel;
   const historico = Array.isArray(e.historico)
@@ -119,7 +121,7 @@ function sanear(bruto: unknown): Estado {
     versao: 1,
     tema,
     perfil: { nome: (texto(perfil.nome, 60) ?? "").trim() || PADRAO.perfil.nome, papel },
-    favoritos: Array.isArray(e.favoritos) ? [...new Set(e.favoritos.filter((s): s is string => typeof s === "string" && slugs.has(s)))] : [],
+    favoritos: Array.isArray(e.favoritos) ? [...new Set(e.favoritos.filter((s): s is string => typeof s === "string" && CALCULADORAS.some((c) => c.slug === s)))] : [],
     historico,
     lidas: Array.isArray(e.lidas) ? e.lidas.filter((s): s is string => typeof s === "string").slice(0, 50) : [],
     rascunhos,
@@ -154,7 +156,7 @@ function permitido(item: ItemMenu) {
   return lista.some((p) => permissoes().includes(p));
 }
 /** O que já funciona nesta versão HTML (sem servidor). */
-const DISPONIVEL_HTML = new Set(["dashboard", "visao-geral", "atividades", "calculadoras", "perfis", "configuracoes-empresa"]);
+const DISPONIVEL_HTML = new Set(["dashboard", "visao-geral", "atividades", "calculadoras", "indicadores", "perfis", "configuracoes-empresa"]);
 const REQUER_SERVIDOR = new Set(["usuarios"]);
 function situacao(item: ItemMenu): { tipo: "ok" } | { tipo: "servidor" } | { tipo: "em-breve"; texto: string } {
   if (DISPONIVEL_HTML.has(item.chave)) return { tipo: "ok" };
@@ -171,7 +173,7 @@ const TODOS = MENU.flatMap((s) => s.itens);
 const AVISOS = [
   { id: "etapa2", titulo: "Calculadoras disponíveis", texto: "As 16 calculadoras da etapa 2 já podem ser usadas, com fórmula, exemplo e conferência dos cálculos.", link: "#/ferramentas/calculadoras", icone: "Calculator" },
   { id: "backup", titulo: "Seus dados ficam neste aparelho", texto: "O histórico e os favoritos ficam salvos só neste navegador. Faça um backup em Configurações.", link: "#/configuracoes", icone: "Save" },
-  { id: "kpis", titulo: "Próxima etapa: indicadores", texto: "A biblioteca de indicadores (OTIF, OTD, ruptura e outros) chega na etapa 3.", link: "#/visao-geral", icone: "Gauge" },
+  { id: "kpis-etapa3", titulo: "Biblioteca de indicadores disponível", texto: "10 indicadores com definição, fórmula, interpretação, ações corretivas e cálculo na própria ficha.", link: "#/ferramentas/indicadores", icone: "Gauge" },
 ];
 const naoLidas = () => AVISOS.filter((a) => !estado.lidas.includes(a.id)).length;
 
@@ -211,6 +213,7 @@ function casca() {
   const navInferior = [
     { href: "/", rotulo: "Início", icone: "House", chave: "dashboard" },
     { href: "/ferramentas/calculadoras", rotulo: "Calculadoras", icone: "Calculator", chave: "calculadoras" },
+    { href: "/ferramentas/indicadores", rotulo: "Indicadores", icone: "Gauge", chave: "indicadores" },
     { href: "/atividades", rotulo: "Atividades", icone: "ClockFading", chave: "atividades" },
   ]
     .filter((x) => permitido(TODOS.find((i) => i.chave === x.chave)!))
@@ -267,7 +270,7 @@ function paginaDashboard() {
   const podeFerramentas = permissoes().includes("ferramentas:usar");
   const atalhos = (Object.keys(CATEGORIAS) as CategoriaCalculadora[])
     .map((c) => `<a class="atalho" href="#/ferramentas/calculadoras?cat=${c}"><span class="ic-caixa">${ic(ICONE_CAT[c])}</span><b>${esc(CATEGORIAS[c].titulo)}</b><small>${CALCULADORAS.filter((x) => x.categoria === c).length} calculadoras</small></a>`)
-    .join("");
+    .join("") + `<a class="atalho" href="#/ferramentas/indicadores"><span class="ic-caixa">${ic("Gauge")}</span><b>Indicadores</b><small>${INDICADORES.length} fichas de KPI</small></a>`;
   const perc = Math.round((ETAPAS_CONCLUIDAS / TOTAL_ETAPAS) * 100);
   return `
   <section class="hero" aria-labelledby="ola">
@@ -275,13 +278,13 @@ function paginaDashboard() {
     <p>Perfil: ${esc(papel.nome)}. Escolha um ambiente para começar.</p>
     <div class="ambientes">
       ${amb("Gestão logística", "Warehouse", "/visao-geral", "Estoques, armazenagem, recebimento, expedição e transportes.", "Em construção · etapa 5")}
-      ${amb("Ferramentas técnicas", "Calculator", "/ferramentas/calculadoras", "16 calculadoras com fórmula, exemplo e conferência.", "Disponível")}
+      ${amb("Ferramentas técnicas", "Calculator", "/ferramentas/calculadoras", "16 calculadoras e 10 indicadores, com fórmula, exemplo e conferência.", "Disponível")}
       ${amb("Aprendizagem", "GraduationCap", "/visao-geral", "Biblioteca, trilhas, exercícios e estudos de caso.", "Em construção · etapa 4")}
     </div>
   </section>
   <section aria-label="Indicadores de resumo" class="grade g4" style="margin-bottom:20px">
     ${ind("Calculadoras disponíveis", "Calculator", CALCULADORAS.length, "--destaque", "12 técnicas + 4 dos materiais")}
-    ${ind("Cálculos salvos", "Save", estado.historico.length, "--ok", "No histórico deste aparelho")}
+    ${ind("Indicadores na biblioteca", "Gauge", INDICADORES.length, "--ok", `Cálculos salvos: ${estado.historico.length}`)}
     ${ind("Ferramentas favoritas", "Star", estado.favoritos.length, "--atencao", "Marque com a estrela")}
     ${ind("Módulos prontos", "LayoutDashboard", `${prontos}/${itensMvp}`, "--primaria", "Nesta versão em arquivo único")}
   </section>
@@ -302,7 +305,7 @@ function paginaDashboard() {
       <h2 id="t-and">${ic("ListChecks")} Andamento da plataforma</h2>
       <div style="display:flex;gap:16px;align-items:center">
         <div class="anel" style="--p:${perc}" role="img" aria-label="${ETAPAS_CONCLUIDAS} de ${TOTAL_ETAPAS} etapas concluídas"><span>${perc}%</span></div>
-        <div><b>${ETAPAS_CONCLUIDAS} de ${TOTAL_ETAPAS} etapas concluídas</b><p class="suave pequeno">Etapa 1: estrutura central. Etapa 2: calculadoras. Próxima: biblioteca de indicadores.</p><a href="#/visao-geral">Ver o que vem a seguir</a></div>
+        <div><b>${ETAPAS_CONCLUIDAS} de ${TOTAL_ETAPAS} etapas concluídas</b><p class="suave pequeno">Etapa 1: estrutura central. Etapa 2: calculadoras. Etapa 3: indicadores. Próxima: aprendizagem.</p><a href="#/visao-geral">Ver o que vem a seguir</a></div>
       </div>
     </section>
   </div>
@@ -317,12 +320,18 @@ const ICONE_CAT: Record<CategoriaCalculadora, string> = {
   transportes: "Truck",
 };
 
+/** Cálculos que só existem na biblioteca de indicadores abrem a ficha do indicador. */
+function hrefCalculo(slug: string) {
+  const ind = indicadorDoCalculo(slug);
+  return ind && !CALCULADORAS.some((c) => c.slug === slug) ? `/ferramentas/indicadores/${ind.slug}` : `/ferramentas/calculadoras/${slug}`;
+}
+
 function listaHistorico(regs: Registro[]) {
   return `<ul class="lista">${regs
     .map((r) => {
       const c = porSlug(r.slug)!;
       const selo = r.tom === "neutro" ? "" : `<span class="selo ${r.tom}">${r.tom === "ok" ? "Dentro do esperado" : r.tom === "atencao" ? "Atenção" : "Crítico"}</span>`;
-      return `<li>${ic(ICONE_CAT[c.categoria])}<div style="flex:1;min-width:0"><a href="#/ferramentas/calculadoras/${c.slug}?h=${encodeURIComponent(r.id)}">${esc(c.titulo)}</a><div class="suave pequeno">${esc(r.resumo)} · ${esc(dataHora(r.data))}</div></div>${selo}</li>`;
+      return `<li>${ic(ICONE_CAT[c.categoria])}<div style="flex:1;min-width:0"><a href="#${hrefCalculo(c.slug)}?h=${encodeURIComponent(r.id)}">${esc(c.titulo)}</a><div class="suave pequeno">${esc(r.resumo)} · ${esc(dataHora(r.data))}</div></div>${selo}</li>`;
     })
     .join("")}</ul>`;
 }
@@ -404,25 +413,19 @@ function camposHtml(c: Calculadora) {
   return c.campos.filter((f) => campoVisivel(f, calcAtual!.brutos)).map((f) => campoHtml(c, f.id)).join("");
 }
 
-function paginaCalculadora(slug: string, params: URLSearchParams) {
-  const c = porSlug(slug);
-  if (!c) return paginaNaoEncontrada();
-  const doHistorico = params.get("h") ? estado.historico.find((r) => r.id === params.get("h")) : undefined;
+function iniciarCalculo(c: Calculadora, params: URLSearchParams) {
+  const doHistorico = params.get("h") ? estado.historico.find((r) => r.id === params.get("h") && r.slug === c.slug) : undefined;
   const brutos: ValoresBrutos = {};
   for (const f of c.campos) if (f.tipo === "opcao") brutos[f.id] = f.opcoes![0]!.valor;
-  Object.assign(brutos, doHistorico?.entrada ?? estado.rascunhos[slug] ?? {});
+  Object.assign(brutos, doHistorico?.entrada ?? estado.rascunhos[c.slug] ?? {});
   calcAtual = { calc: c, brutos, tocados: new Set(Object.keys(brutos).filter((k) => brutos[k] !== "")), forcar: false };
-  const fav = estado.favoritos.includes(slug);
-  const exemploRotulo = c.fonte.tipo === "material" ? "Exercício do material didático (empresas fictícias)" : "Exemplo fictício, para demonstração";
-  const fonte =
-    c.fonte.tipo === "material"
-      ? `<p><span class="selo ok">Baseada nos materiais</span></p><p>${esc(c.fonte.descricao)}</p><ul>${c.fonte.materiais.map((m) => `<li>${esc(m)}</li>`).join("")}</ul>`
-      : `<p><span class="selo">Conteúdo complementar</span></p><p>Os materiais enviados não trazem esta fórmula. Ela vem da literatura clássica de logística:</p><ul>${c.fonte.referencias.map((r) => `<li>${esc(r)}</li>`).join("")}</ul>`;
-  return `
-  ${cabecalho(c.titulo, c.resumo, [["/", "Início"], ["/ferramentas/calculadoras", "Calculadoras"]], `<button class="botao secundario pequeno estrela" data-acao="favoritar" aria-pressed="${fav}">${ic("Star")} ${fav ? "Favorita" : "Favoritar"}</button>`)}
-  ${doHistorico ? `<div class="aviso" style="margin-bottom:12px">${ic("ClockFading")}<span>Valores carregados do histórico de ${esc(dataHora(doHistorico.data))}.</span></div>` : ""}
-  <section class="formula" aria-labelledby="t-formula"><h2 id="t-formula" class="pequeno suave" style="text-transform:uppercase;letter-spacing:.06em">Fórmula utilizada</h2><ol>${c.formula.map((f) => `<li>${esc(f)}</li>`).join("")}</ol></section>
-  <div class="calc-layout">
+  return doHistorico ? `<div class="aviso" style="margin-bottom:12px">${ic("ClockFading")}<span>Valores carregados do histórico de ${esc(dataHora(doHistorico.data))}.</span></div>` : "";
+}
+function formulaHtml(linhas: string[], titulo = "Fórmula utilizada") {
+  return `<section class="formula" aria-labelledby="t-formula"><h2 id="t-formula" class="pequeno suave" style="text-transform:uppercase;letter-spacing:.06em">${esc(titulo)}</h2><ol>${linhas.map((f) => `<li>${esc(f)}</li>`).join("")}</ol></section>`;
+}
+function formularioHtml(c: Calculadora) {
+  return `<div class="calc-layout">
     <section class="cartao" aria-labelledby="t-dados">
       <h2 id="t-dados">${ic("Calculator")} Dados de entrada</h2>
       <form id="form-calc" novalidate>
@@ -436,14 +439,100 @@ function paginaCalculadora(slug: string, params: URLSearchParams) {
       </form>
     </section>
     <section class="cartao resultado" id="resultado" aria-live="polite" aria-labelledby="t-res"></section>
-  </div>
+  </div>`;
+}
+function secaoConferir() {
+  return `<details class="secao" id="secao-conferir"><summary>${ic("CircleCheck")} Conferir os cálculos</summary><div class="corpo"><p>Roda os casos de teste deste cálculo (os mesmos dos testes automáticos) e compara com os valores esperados.</p><button class="botao secundario pequeno" data-acao="conferir">${ic("CircleCheck")} Conferir agora</button><div id="conferencia" aria-live="polite"></div></div></details>`;
+}
+function secaoHistorico(slug: string) {
+  return `<details class="secao"><summary>${ic("ClockFading")} Histórico deste cálculo</summary><div class="corpo" id="hist-calc">${historicoCalc(slug)}</div></details>`;
+}
+
+function paginaCalculadora(slug: string, params: URLSearchParams) {
+  const c = CALCULADORAS.find((x) => x.slug === slug);
+  if (!c) return paginaNaoEncontrada();
+  const avisoHist = iniciarCalculo(c, params);
+  const fav = estado.favoritos.includes(slug);
+  const ind = indicadorDoCalculo(slug);
+  const exemploRotulo = c.fonte.tipo === "material" ? "Exercício do material didático (empresas fictícias)" : "Exemplo fictício, para demonstração";
+  const fonte =
+    c.fonte.tipo === "material"
+      ? `<p><span class="selo ok">Baseada nos materiais</span></p><p>${esc(c.fonte.descricao)}</p><ul>${c.fonte.materiais.map((m) => `<li>${esc(m)}</li>`).join("")}</ul>`
+      : `<p><span class="selo">Conteúdo complementar</span></p><p>Os materiais enviados não trazem esta fórmula. Ela vem da literatura clássica de logística:</p><ul>${c.fonte.referencias.map((r) => `<li>${esc(r)}</li>`).join("")}</ul>`;
+  return `
+  ${cabecalho(c.titulo, c.resumo, [["/", "Início"], ["/ferramentas/calculadoras", "Calculadoras"]], `<button class="botao secundario pequeno estrela" data-acao="favoritar" aria-pressed="${fav}">${ic("Star")} ${fav ? "Favorita" : "Favoritar"}</button>`)}
+  ${avisoHist}
+  ${ind ? `<div class="aviso" style="margin-bottom:12px">${ic("Gauge")}<span>Este cálculo também é um indicador. <a href="#/ferramentas/indicadores/${ind.slug}">Ver a ficha do indicador ${esc(ind.sigla ?? ind.nome)}</a>: objetivo, frequência, interpretação e ações corretivas.</span></div>` : ""}
+  ${formulaHtml(c.formula)}
+  ${formularioHtml(c)}
   <details class="secao" open><summary>${ic("BookOpen")} Explicação técnica</summary><div class="corpo"><p>${esc(c.explicacao)}</p></div></details>
   <details class="secao" open><summary>${ic("Info")} Premissas adotadas</summary><div class="corpo"><ul>${c.premissas.map((p) => `<li>${esc(p)}</li>`).join("")}</ul></div></details>
   <details class="secao"><summary>${ic("Sparkles")} Exemplo prático</summary><div class="corpo"><p><span class="selo atencao">${exemploRotulo}</span></p><p>${esc(c.exemplo.descricao)}</p><button class="botao secundario pequeno" data-acao="exemplo">${ic("BookOpen")} Usar este exemplo</button></div></details>
   <details class="secao"><summary>${ic("Library")} Fonte</summary><div class="corpo">${fonte}</div></details>
-  <details class="secao" id="secao-conferir"><summary>${ic("CircleCheck")} Conferir os cálculos</summary><div class="corpo"><p>Roda os casos de teste desta calculadora (os mesmos dos testes automáticos) e compara com os valores esperados.</p><button class="botao secundario pequeno" data-acao="conferir">${ic("CircleCheck")} Conferir agora</button><div id="conferencia" aria-live="polite"></div></div></details>
-  <details class="secao"><summary>${ic("ClockFading")} Histórico desta calculadora</summary><div class="corpo" id="hist-calc">${historicoCalc(slug)}</div></details>`;
+  ${secaoConferir()}
+  ${secaoHistorico(slug)}`;
 }
+
+// --- biblioteca de indicadores
+function seloPolaridade(i: Indicador) {
+  return `<span class="selo ${i.polaridade === "faixa" ? "atencao" : "destaque"}">${i.polaridade === "maior" ? "↑ " : i.polaridade === "menor" ? "↓ " : "↕ "}${esc(POLARIDADE[i.polaridade])}</span>`;
+}
+function nomeIndicador(i: Indicador) {
+  return i.sigla ? `${i.sigla} · ${i.nome}` : i.nome;
+}
+function paginaIndicadores(params: URLSearchParams) {
+  const area = params.get("area") ?? "todas";
+  const chips = [["todas", "Todos"], ...(Object.entries(AREAS) as [AreaIndicador, string][])]
+    .map(([v, r]) => `<a class="chip" role="button" href="#/ferramentas/indicadores${v === "todas" ? "" : `?area=${v}`}" aria-pressed="${area === v}" style="display:inline-flex;align-items:center;text-decoration:none">${esc(r)}</a>`)
+    .join("");
+  const cards = INDICADORES.filter((i) => area === "todas" || i.area === area)
+    .map(
+      (i) => `<a class="cartao card-calc card-kpi" href="#/ferramentas/indicadores/${i.slug}">
+      <div class="topo-card"><span class="selo">${esc(AREAS[i.area])}</span>${i.sigla ? `<b class="sigla">${esc(i.sigla)}</b>` : ""}</div>
+      <h2>${esc(i.nome)}</h2><p class="suave">${esc(i.definicao)}</p>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:auto">${seloPolaridade(i)}<span class="selo">${esc(i.unidade)}</span></div></a>`,
+    )
+    .join("");
+  return (
+    cabecalho("Indicadores", "Biblioteca de KPIs logísticos: o que medem, como calcular, como interpretar e o que fazer quando estão ruins.", [["/", "Início"]]) +
+    `<div class="filtros" role="group" aria-label="Filtrar por área">${chips}</div><div class="grade g3">${cards}</div>`
+  );
+}
+function paginaIndicador(slug: string, params: URLSearchParams) {
+  const i = indicadorPorSlug(slug);
+  const c = i ? porSlug(i.calculo) : undefined;
+  if (!i || !c) return paginaNaoEncontrada();
+  const avisoHist = iniciarCalculo(c, params);
+  const ficha = (titulo: string, icone: string, corpo: string) => `<div class="cartao"><h2 class="pequeno suave" style="display:flex;gap:6px;align-items:center;text-transform:uppercase;letter-spacing:.05em;font-size:.75rem">${ic(icone)} ${titulo}</h2><div style="margin-top:6px">${corpo}</div></div>`;
+  const naLista = CALCULADORAS.some((x) => x.slug === c.slug);
+  const relacionados = i.relacionados.map(indicadorPorSlug).filter((x): x is Indicador => !!x);
+  return `
+  ${cabecalho(nomeIndicador(i), i.definicao, [["/", "Início"], ["/ferramentas/indicadores", "Indicadores"]])}
+  ${avisoHist}
+  <div style="display:flex;flex-wrap:wrap;gap:6px;margin:-8px 0 16px"><span class="selo">${esc(AREAS[i.area])}</span>${seloPolaridade(i)}</div>
+  <div class="grade g4" style="margin-bottom:16px">
+    ${ficha("Objetivo", "Sparkles", `<p>${esc(i.objetivo)}</p>`)}
+    ${ficha("Unidade de medida", "Gauge", `<p><b>${esc(i.unidade)}</b></p>`)}
+    ${ficha("Frequência de medição", "CalendarRange", `<p>${esc(i.frequencia)}</p>`)}
+    ${ficha("Dados necessários", "ListChecks", `<ul style="margin:0;padding-left:18px">${i.dados.map((d) => `<li>${esc(d)}</li>`).join("")}</ul>`)}
+  </div>
+  ${formulaHtml([i.formula], "Fórmula")}
+  <h2 style="margin:20px 0 10px">Calcular este indicador</h2>
+  ${naLista ? `<p class="suave" style="margin-bottom:10px">Usa a calculadora <a href="#/ferramentas/calculadoras/${c.slug}">${esc(c.titulo)}</a>, com premissas e explicação completas.</p>` : ""}
+  ${formularioHtml(c)}
+  <div class="grade g2" style="margin-top:16px">
+    <section class="cartao" aria-labelledby="t-exemplo"><h2 id="t-exemplo">${ic("BookOpen")} Exemplo</h2><p><span class="selo atencao">Exemplo fictício, para demonstração</span></p><p>${esc(i.exemplo)}</p></section>
+    <section class="cartao" aria-labelledby="t-interp"><h2 id="t-interp">${ic("Info")} Interpretação</h2><ul>${i.interpretacao.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></section>
+    <section class="cartao" aria-labelledby="t-acoes"><h2 id="t-acoes">${ic("ListChecks")} Possíveis ações corretivas</h2><ul>${i.acoes.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></section>
+    <section class="cartao" aria-labelledby="t-rel"><h2 id="t-rel">${ic("Workflow")} Indicadores relacionados</h2><ul class="lista">${relacionados.map((r) => `<li>${ic("Gauge")}<a href="#/ferramentas/indicadores/${r.slug}">${esc(nomeIndicador(r))}</a></li>`).join("")}</ul></section>
+  </div>
+  ${i.materiais ? `<div class="aviso" style="margin-top:16px">${ic("GraduationCap")}<span><b>Ligação com os materiais:</b> ${esc(i.materiais)}</span></div>` : ""}
+  <details class="secao"><summary>${ic("Info")} Premissas do cálculo</summary><div class="corpo"><ul>${c.premissas.map((p) => `<li>${esc(p)}</li>`).join("")}</ul></div></details>
+  <details class="secao"><summary>${ic("Library")} Fonte</summary><div class="corpo"><p><span class="selo">Conteúdo complementar</span></p><p>Os materiais enviados não trazem este indicador com fórmula. A ficha segue a literatura clássica de logística:</p><ul>${i.referencias.map((r) => `<li>${esc(r)}</li>`).join("")}</ul></div></details>
+  ${secaoConferir()}
+  ${secaoHistorico(c.slug)}`;
+}
+
 function historicoCalc(slug: string) {
   const regs = estado.historico.filter((r) => r.slug === slug).slice(0, 10);
   return regs.length ? listaHistorico(regs) : `<p class="suave">Nenhum cálculo salvo para esta calculadora.</p>`;
@@ -597,11 +686,20 @@ function render() {
       case "atividades": html = paginaAtividades(); break;
       case "perfis": html = paginaPerfis(); break;
       case "configuracoes-empresa": html = paginaConfiguracoes(); break;
+      case "indicadores": {
+        const slug = caminho.slice(item.href.length + 1);
+        if (slug) {
+          html = paginaIndicador(slug, params);
+          const ind = indicadorPorSlug(slug);
+          titulo = ind ? nomeIndicador(ind) : titulo;
+        } else html = paginaIndicadores(params);
+        break;
+      }
       case "calculadoras": {
         const slug = caminho.slice(item.href.length + 1);
         if (slug) {
           html = paginaCalculadora(slug, params);
-          titulo = porSlug(slug)?.titulo ?? titulo;
+          titulo = CALCULADORAS.find((x) => x.slug === slug)?.titulo ?? titulo;
         } else html = paginaCalculadoras(params);
         break;
       }
@@ -860,6 +958,7 @@ function buscar(termo: string) {
   if (!t) return caixa.classList.add("oculto");
   const itens = [
     ...(permissoes().includes("ferramentas:usar") ? CALCULADORAS.map((c) => ({ href: `/ferramentas/calculadoras/${c.slug}`, titulo: c.titulo, sub: `Calculadora · ${CATEGORIAS[c.categoria].titulo}`, icone: ICONE_CAT[c.categoria], chave: normalizar(`${c.titulo} ${c.resumo} ${CATEGORIAS[c.categoria].titulo}`) })) : []),
+    ...(permissoes().includes("ferramentas:usar") ? INDICADORES.map((i) => ({ href: `/ferramentas/indicadores/${i.slug}`, titulo: nomeIndicador(i), sub: `Indicador · ${AREAS[i.area]}`, icone: "Gauge", chave: normalizar(`${i.sigla ?? ""} ${i.nome} ${i.definicao} indicador kpi`) })) : []),
     ...menuVisivel().flatMap((s) => s.itens.map((i) => ({ href: i.href, titulo: i.titulo, sub: s.titulo, icone: i.icone, chave: normalizar(`${i.titulo} ${i.descricao} ${s.titulo}`) }))),
   ]
     .filter((x) => t.split(/\s+/).every((p) => x.chave.includes(p)))

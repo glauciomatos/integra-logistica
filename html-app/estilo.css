@@ -181,3 +181,4 @@ table.tabela{width:100%;border-collapse:collapse;font-size:.9rem}
 }
 @media (max-width:520px){.g4{grid-template-columns:1fr 1fr}.busca input{font-size:16px}.indicador .valor{font-size:1.5rem}h1{font-size:1.35rem}}
 @media print{.menu,.topo,.nav-inferior,.acoes,.botao{display:none!important}.casca{display:block}.conteudo{margin:0}}
+.sigla{font-weight:800;color:var(--destaque);letter-spacing:.04em}

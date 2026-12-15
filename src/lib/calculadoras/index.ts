@@ -6,6 +6,7 @@ import { cargaPosicao, ocupacao } from "./armazenagem";
 import { conferenciaPeso, separacaoCorte, tempoRecebimento } from "./recebimento-expedicao";
 import { leadTime, nivelServico, produtividade } from "./operacoes";
 import { custoTransporte, frete } from "./transportes";
+import { CALC_INDICADORES } from "./indicadores";
 
 export * from "./tipos";
 export { executar, validarEntrada, campoVisivel } from "./validar";
@@ -19,8 +20,12 @@ export const CALCULADORAS: Calculadora[] = [
   custoTransporte, frete,
 ];
 
+/** Cálculos que aparecem só dentro da biblioteca de indicadores (etapa 3). */
+export { CALC_INDICADORES };
+export const TODAS_CALCULADORAS: Calculadora[] = [...CALCULADORAS, ...CALC_INDICADORES];
+
 export function porSlug(slug: string) {
-  return CALCULADORAS.find((c) => c.slug === slug);
+  return TODAS_CALCULADORAS.find((c) => c.slug === slug);
 }
 
 export function porCategoria(cat: CategoriaCalculadora) {

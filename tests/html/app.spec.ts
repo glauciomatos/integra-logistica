@@ -41,7 +41,7 @@ test("calculadora: exemplo, resultado, fórmula, histórico e atividades", async
   await page.locator(".lista a").first().click();
   await expect(page.getByLabel("Saídas no período (custo ou quantidade)")).toHaveValue("2.400.000");
   await page.goto(page.url().split("#")[0] + "#/");
-  await expect(page.getByRole("region", { name: "Indicadores de resumo" })).toContainText("Cálculos salvos1");
+  await expect(page.getByRole("region", { name: "Indicadores de resumo" })).toContainText("Cálculos salvos: 1");
 });
 
 test("validação dos campos", async ({ page }) => {
