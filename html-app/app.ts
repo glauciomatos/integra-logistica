@@ -60,8 +60,6 @@ import { CHAVE_GESTAO, criarGestao } from "./gestao";
 // ---------------------------------------------------------------- utilidades
 const NOME_APP = "Integra Logística";
 const CHAVE = "integra-logistica:v1";
-const ETAPAS_CONCLUIDAS = 7;
-const TOTAL_ETAPAS = 7;
 
 function esc(s: unknown) {
   return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -329,7 +327,6 @@ function paginaDashboard() {
   const atalhos = (Object.keys(CATEGORIAS) as CategoriaCalculadora[])
     .map((c) => `<a class="atalho" href="#/ferramentas/calculadoras?cat=${c}"><span class="ic-caixa">${ic(ICONE_CAT[c])}</span><b>${esc(CATEGORIAS[c].titulo)}</b><small>${CALCULADORAS.filter((x) => x.categoria === c).length} calculadoras</small></a>`)
     .join("") + `<a class="atalho" href="#/ferramentas/indicadores"><span class="ic-caixa">${ic("Gauge")}</span><b>Indicadores</b><small>${INDICADORES.length} fichas de KPI</small></a>`;
-  const perc = Math.round((ETAPAS_CONCLUIDAS / TOTAL_ETAPAS) * 100);
   return `
   <section class="hero" aria-labelledby="ola">
     <h1 id="ola">${saudacao()}, ${esc(estado.perfil.nome.split(" ")[0])}</h1>
@@ -359,13 +356,6 @@ function paginaDashboard() {
       ${cartaoTrilhaResumo()}
     </section>
     ${permissoes().includes("gestao:ler") ? `<section class="cartao" aria-labelledby="t-gestao"><h2 id="t-gestao">${ic("Warehouse")} Operação hoje</h2>${gestao.resumoDashboard().html}</section>` : ""}
-    <section class="cartao" aria-labelledby="t-and">
-      <h2 id="t-and">${ic("ListChecks")} Andamento da plataforma</h2>
-      <div style="display:flex;gap:16px;align-items:center">
-        <div class="anel" style="--p:${perc}" role="img" aria-label="${ETAPAS_CONCLUIDAS} de ${TOTAL_ETAPAS} etapas concluídas"><span>${perc}%</span></div>
-        <div><b>${ETAPAS_CONCLUIDAS} de ${TOTAL_ETAPAS} etapas concluídas</b><p class="suave pequeno">Estrutura, calculadoras, indicadores, aprendizagem, gestão, relatórios e versão instalável. Próximo passo: publicar, com a sua autorização.</p><a href="#/visao-geral">Ver o que vem a seguir</a></div>
-      </div>
-    </section>
   </div>
   ${podeFerramentas ? `<section class="cartao" style="margin-top:16px" aria-labelledby="t-atalhos"><h2 id="t-atalhos">${ic("Sparkles")} Atalhos</h2><div class="atalhos">${atalhos}</div></section>` : ""}`;
 }
