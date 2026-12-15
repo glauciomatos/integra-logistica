@@ -42,9 +42,9 @@ export const MENU: SecaoMenu[] = [
     ambiente: "gestao",
     itens: [
       { chave: "estoques", titulo: "Estoques", href: "/gestao/estoques", icone: "Boxes", descricao: "Produtos, categorias, entradas, saídas, saldo, estoque mínimo e alertas de reposição.", permissao: "gestao:ler", disponibilidade: etapa(5) },
-      { chave: "armazenagem", titulo: "Armazenagem", href: "/gestao/armazenagem", icone: "Warehouse", descricao: "Endereços (rua, prédio, nível, posição), ocupação, LPN e movimentações.", permissao: "gestao:ler", disponibilidade: etapa(5) },
-      { chave: "recebimento", titulo: "Recebimento", href: "/gestao/recebimento", icone: "PackageCheck", descricao: "Agenda de docas, NF × pedido, conferência cega e divergências.", permissao: "gestao:ler", disponibilidade: etapa(5) },
-      { chave: "expedicao", titulo: "Expedição", href: "/gestao/expedicao", icone: "PackageOpen", descricao: "Ondas, lista de separação, conferência, etiqueta e romaneio.", permissao: "gestao:ler", disponibilidade: etapa(5) },
+      { chave: "armazenagem", titulo: "Armazenagem", href: "/gestao/armazenagem", icone: "Warehouse", descricao: "Endereços (rua, prédio, nível, posição), ocupação, transferências e inventário.", permissao: "gestao:ler", disponibilidade: etapa(5) },
+      { chave: "recebimento", titulo: "Recebimento", href: "/gestao/recebimento", icone: "PackageCheck", descricao: "Nota × pedido, conferência cega, divergências e entrada no estoque.", permissao: "gestao:ler", disponibilidade: etapa(5) },
+      { chave: "expedicao", titulo: "Expedição", href: "/gestao/expedicao", icone: "PackageOpen", descricao: "Pedidos, lista de separação, conferência, romaneio e lacre.", permissao: "gestao:ler", disponibilidade: etapa(5) },
       { chave: "transportes", titulo: "Transportes", href: "/gestao/transportes", icone: "Truck", descricao: "Veículos, transportadoras, entregas, custos e ocorrências.", permissao: "gestao:ler", disponibilidade: etapa(8, "Fase 2") },
       { chave: "compras", titulo: "Compras", href: "/gestao/compras", icone: "ShoppingCart", descricao: "Fornecedores e pedidos de compra ligados ao recebimento.", permissao: "gestao:ler", disponibilidade: etapa(5) },
       { chave: "distribuicao", titulo: "Distribuição", href: "/gestao/distribuicao", icone: "Route", descricao: "Pedidos, entregas, devoluções e ocorrências.", permissao: "gestao:ler", disponibilidade: etapa(8, "Fase 2") },

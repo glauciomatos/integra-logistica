@@ -45,9 +45,20 @@ injeta os temas de `globals.css` e só os ícones Lucide usados. Rotas por `#/ca
 saneado ao carregar e ao importar backup, todo texto do usuário escapado, CSP sem acesso à rede. Não há segurança real nem
 dados compartilhados nessa versão: isso fica com a versão Next.js + PostgreSQL.
 
+### Etapas 5 a 7 no app HTML
+- `html-app/gestao.ts`: telas de estoque, armazenagem, compras, recebimento, expedição, ocorrências, checklists, modelos de
+  documentos e relatórios. Recebe do `app.ts` um núcleo (escape, ícones, cabeçalho, permissões, usuário) e guarda a base de
+  gestão em `localStorage` (`integra-logistica:gestao:v1`), separada do estado do app. O backup exporta e importa as duas.
+- `src/lib/gestao`: regras puras (as mesmas que a versão com servidor usará sobre o PostgreSQL), relatórios, demonstração
+  e saneamento. O saldo é derivado do histórico; não existe campo de saldo para ficar inconsistente.
+- Permissões aplicadas nas regras (`Contexto.podeRegistrar/podeAprovar`) e na interface. No arquivo único elas organizam
+  o uso, mas não são segurança real: quem tem o arquivo tem os dados do navegador. Segurança real = versão com servidor.
+- PWA (`dist-pwa/`): mesmo HTML com manifesto, ícones e service worker (cache do app, sem rede para dados).
+  Precisa ser servida por HTTPS para instalar. O arquivo único continua funcionando direto do disco.
+
 ## Integrações pendentes
 - **Assistente Inteligente de Logística**: sem API configurada. A tela de configurações mostra "pendente de configuração". A chave (`AI_API_KEY`) ficará só no servidor, numa camada `src/lib/ia/` a criar.
-- **Consulta de NF-e**: a plataforma só validará o formato da chave de 44 dígitos.
+- **Consulta de NF-e**: a plataforma valida a chave de 44 dígitos pelo dígito verificador; a consulta na Sefaz depende de serviço externo não configurado.
 
 ## Ambientes
 Desenvolvimento (local, `.env`), teste (`.env.test`, banco `*_test`), homologação e produção (cada um com banco e `.env` próprios). Publicação em produção só com autorização do responsável.

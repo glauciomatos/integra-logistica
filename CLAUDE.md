@@ -30,8 +30,10 @@ Toda a interface é em **português do Brasil**. O nome provisório é "Integra 
 
 - Calculadoras: `src/lib/calculadoras` (puro). Cada calculadora traz `verificacao` (casos esperados) usada nos testes e no botão "Conferir os cálculos". Nova fórmula só com fonte (material ou referência em `fontes.ts`) e caso de verificação.
 - Aprendizagem: `src/lib/aprendizagem` (lições, questões, casos, trilha, simulações). Todo conteúdo novo cita o material (M1–M4); sem material, não invente: marque como complementar com fonte. Correção e progresso são puros e testados.
+- Gestão: `src/lib/gestao` (puro). O saldo é SEMPRE a soma das movimentações (`saldos(base, ate?)`); nunca guarde saldo. Regras recebem `Contexto` (agora, usuário, novoId, podeRegistrar, podeAprovar) e devolvem `Resultado`. Divergência no recebimento, ajuste e diferença de inventário exigem `podeAprovar`. Cadastro com histórico é inativado, nunca excluído. `sanearBase` valida tudo que vem do navegador ou de backup (ids e códigos com padrão fixo, porque viram atributos HTML).
+- Relatórios: `src/lib/gestao/relatorios.ts` calcula indicadores com `viaCalculadora` (mesmas calculadoras das ferramentas). CSV via `paraCSV` (ponto e vírgula, BOM, proteção contra fórmula).
 - Indicadores: `src/lib/indicadores` (fichas). Cada ficha aponta `calculo` para um slug de `TODAS_CALCULADORAS`; não repita fórmula.
-- App HTML de arquivo único: `html-app/` (app.ts, estilo.css, modelo.html) + `scripts/gerar-html.mjs`; reusa calculadoras, menu e perfis de `src/lib`. Sem recursos externos (CSP bloqueia rede).
+- App HTML de arquivo único: `html-app/` (app.ts, gestao.ts, estilo.css, modelo.html, pwa/) + `scripts/gerar-html.mjs` (gera também a PWA em `dist-pwa/`); reusa calculadoras, menu e perfis de `src/lib`. Sem recursos externos (CSP bloqueia rede).
 
 ## Convenções de código
 - Nomes de domínio em português (arquivos, funções, tabelas). Tabelas em snake_case via `@@map`.
@@ -45,4 +47,4 @@ Toda a interface é em **português do Brasil**. O nome provisório é "Integra 
 - `npm run test:integracao` — banco de teste (`.env.test`, banco terminado em `_test`).
 - `npm run test:e2e` — Playwright (sobe servidor na porta 3100 com o banco de teste). Em ambiente sem download de navegador, defina `CHROMIUM_PATH`.
 - `npm run db:migrate` / `db:deploy` / `db:seed`.
-- `npm run html` — gera `dist-html/integra-logistica.html`. `npm run test:html` — gera e testa o app HTML (desktop, celular, offline).
+- `npm run html` — gera `dist-html/integra-logistica.html`. `npm run test:html` — gera e testa o app HTML (desktop, celular, offline) e a PWA servida por HTTP.

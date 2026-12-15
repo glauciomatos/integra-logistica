@@ -60,6 +60,15 @@ Materiais em `docs/referencias/materiais/` (cópias; os originais não são alte
 | 44 | M2–M4 | Uso crítico de IA | Aprendizagem | Aprendizagem | Assistente | Citar fonte e pedir verificação | F2 |
 | 45 | M4 | Remessa para armazenagem, aviso de envio | Recebimento | Gestão | Recebimento | Entrada ligada a aviso de envio | F2 |
 
+## Cobertura implementada (15/12/2026)
+- M1: etapas do recebimento e da expedição → lições, checklists de recebimento e expedição, conferência cega, divergências
+  (falta, sobra, avaria), endereçamento, lista de separação, romaneio com lacre, prazo de saída (corte/janela).
+- M2: classes de risco e número ONU → cadastro de produto perigoso, checklist de produtos perigosos, peso por posição.
+- M3: documentos do fornecedor (pedido × nota) → comparação nota × pedido no recebimento, chave da NF-e validada,
+  recebimento manual × automático (lição e simulação), checklist de segurança na doca.
+- M4: estudo de caso → dois estudos com rubrica e a demonstração da gestão inspirada no cenário offshore.
+- Linha 45 (aviso de envio) e transportes/distribuição continuam na fase 2.
+
 ## Lacunas
 Os materiais não trazem giro, cobertura, estoque de segurança, ponto de pedido, lote econômico, acuracidade,
 ocupação, produtividade, lead time, nível de serviço, custo de transporte, frete, OTIF, OTD, ruptura, custo logístico

@@ -31,6 +31,15 @@ todos com a senha de `SEED_ADMIN_PASSWORD`. Troque as senhas depois do primeiro 
 - Os dados (histórico, favoritos, tema, perfil) ficam só naquele navegador. Use Configurações → Exportar dados para guardar uma cópia.
 - Para gerar de novo a partir do código: `npm install` e `npm run html` (saída em `dist-html/`).
 
-## Produção (resumo; guia completo na etapa 7)
+## Versão instalável (PWA)
+- `npm run html` gera também `dist-pwa/` (index.html, manifest.webmanifest, sw.js e ícones). O pacote pronto fica em
+  `integra-logistica-pwa.zip`.
+- Para instalar no celular ou no computador, a pasta precisa estar num endereço HTTPS (qualquer hospedagem de site
+  estático serve: GitHub Pages, Netlify, Cloudflare Pages ou o servidor da instituição). Depois de abrir o endereço, use
+  "Instalar app" (Chrome/Edge) ou "Adicionar à Tela de Início" (Safari). A partir daí abre sem internet.
+- Os dados continuam no aparelho de cada pessoa (localStorage). Para compartilhar dados entre pessoas, use a versão com servidor.
+- Publicar é uma decisão do responsável: nada foi colocado no ar sem autorização.
+
+## Produção da versão com servidor (resumo)
 `npm run build`, `npm run db:deploy` e `npm start`, com `NODE_ENV=production` e HTTPS obrigatório (o cookie de sessão é `Secure` em produção).
 Backup diário do PostgreSQL (`pg_dump`) com retenção definida pelo responsável.

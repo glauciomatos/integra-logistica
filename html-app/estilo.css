@@ -227,3 +227,51 @@ table.tabela{width:100%;border-collapse:collapse;font-size:.9rem}
 @media (max-width:1100px){.licao-layout{grid-template-columns:1fr}}
 @media (max-width:520px){.item-classificar{grid-template-columns:1fr}}
 @media (max-width:900px){.botao.pequeno{min-height:44px}}
+/* etapas 5 e 6 · gestão, documentos e relatórios */
+.busca-local input{min-height:44px;border:1px solid var(--borda);border-radius:10px;padding:0 12px;background:var(--superficie);color:var(--texto);font:inherit;width:min(280px,100%)}
+.rua{margin-bottom:14px}
+.rua h3{margin:0 0 8px;font-size:.95rem}
+.mapa-ends{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.end{display:flex;flex-direction:column;gap:2px;padding:10px;border-radius:10px;border:1px solid var(--borda);text-decoration:none;color:var(--texto);min-height:56px}
+.end small{color:var(--texto-suave);font-size:.75rem}
+.end.ocupado{background:var(--destaque-suave);border-color:var(--destaque)}
+.end.livre{background:var(--superficie)}
+.end.inativo{background:var(--superficie-2);opacity:.6;border-style:dashed}
+.end:hover{outline:2px solid var(--destaque)}
+.end-leg{display:inline-block;width:12px;height:12px;border-radius:3px;border:1px solid var(--borda);vertical-align:-2px;margin:0 4px 0 10px}
+.end-leg.ocupado{background:var(--destaque-suave);border-color:var(--destaque)}
+.end-leg.inativo{background:var(--superficie-2);border-style:dashed}
+.g4-fixa{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+.lista-marcar{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin:8px 0 14px}
+.entrada-tabela{width:100%;min-width:80px;max-width:140px;min-height:44px;border:1px solid var(--borda);border-radius:8px;padding:0 10px;background:var(--superficie);color:var(--texto);font:inherit}
+.itens-form{display:grid;gap:8px;margin-bottom:8px}
+.linha-item{display:grid;grid-template-columns:minmax(0,1fr) 110px 44px;gap:8px;align-items:center}
+.linha-item select,.linha-item input{min-height:48px;border:1px solid var(--borda);border-radius:10px;padding:0 10px;background:var(--superficie);color:var(--texto);font:inherit;min-width:0}
+.form-linha{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.form-linha input,.form-linha select{min-height:40px;border:1px solid var(--borda);border-radius:8px;padding:0 10px;background:var(--superficie);color:var(--texto);font:inherit;min-width:0;flex:1}
+.form-periodo{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:16px}
+.form-periodo label{display:flex;flex-direction:column;font-size:.85rem;font-weight:600;gap:4px}
+.form-periodo input{min-height:44px;border:1px solid var(--borda);border-radius:10px;padding:0 10px;background:var(--superficie);color:var(--texto);font:inherit}
+textarea{width:100%;border:0;background:transparent;color:var(--texto);font:inherit;padding:12px;resize:vertical;outline:none}
+.doc-cabec{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:2px solid var(--texto);padding-bottom:8px;margin-bottom:12px}
+.doc-campos p{margin:4px 0}
+.assinaturas{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin-top:40px}
+.assinatura span{display:block;border-bottom:1px solid var(--texto);height:28px}
+.assinatura small{color:var(--texto-suave)}
+.linhas-escrita{height:72px;background:repeating-linear-gradient(transparent 0 23px,var(--borda) 23px 24px);margin-bottom:8px}
+.grafico{margin:0}
+.grafico svg{width:100%;height:auto;display:block;margin-top:8px}
+.grafico .barra-v{fill:var(--destaque)}
+.grafico .barra-g:hover .barra-v{fill:var(--primaria)}
+.grafico .eixo{stroke:var(--borda);stroke-width:1}
+.grafico .rot-eixo,.grafico .sem-dado{font-size:9px;fill:var(--texto-suave)}
+.grafico .rot-valor{font-size:10px;font-weight:700;fill:var(--texto)}
+@media (max-width:520px){.g4-fixa{grid-template-columns:repeat(2,minmax(0,1fr))!important}.linha-item{grid-template-columns:minmax(0,1fr) 84px 44px}.assinaturas{grid-template-columns:1fr}}
+@media print{
+  body{background:#fff;color:#000}
+  .conteudo:has(.documento)>:not(.documento){display:none!important}
+  .documento{border:0!important;box-shadow:none!important;padding:0!important}
+  .faixa-demo,.filtros,.form-periodo{display:none!important}
+  .rolagem{overflow:visible}
+  input[type=checkbox]{accent-color:#000}
+}

@@ -22,6 +22,14 @@ Fonte da verdade: `prisma/schema.prisma`. Migrações em `prisma/migrations`.
 | notificacoes | Avisos ao usuário | Lida/não lida; link opcional |
 | favoritos | Atalhos do usuário | Único por (usuário, chave) |
 
+## Etapas 5 e 6 no app HTML (implementado em `src/lib/gestao/tipos.ts`)
+`Base` = categorias, produtos (código único, mínimo, peso, ONU/classe), endereços (rua-prédio-nível-posição),
+movimentos (imutáveis: entrada, saída, transferência, ajuste ±, com origem e documento), fornecedores, pedidos de compra
+(itens e recebido por produto), recebimentos (NF, itens da nota, contagem cega, divergências, aprovação),
+pedidos de saída (prazo, separação por endereço, volumes, ruptura), romaneios, ocorrências, inventários (linhas
+sistema × contado), execuções de checklist, auditoria e sequências de numeração. As mesmas entidades serão tabelas
+no PostgreSQL com `empresa_id` quando a versão com servidor for publicada.
+
 ## Próximas etapas (planejado)
 Cadastros (produto com densidade, classe e nº ONU, FDS; categoria; unidade de carga; fornecedor; cliente; transportadora; veículo),
 armazenagem (armazém, doca, endereço com limite de peso, LPN), estoque (saldo, movimentação, inventário),

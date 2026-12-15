@@ -111,8 +111,8 @@ test("perfil de demonstração muda o menu e bloqueia módulos fora do perfil", 
 });
 
 test("módulo futuro mostra 'em breve' sem dados simulados", async ({ page }) => {
-  await abrir(page, "#/gestao/estoques");
-  await expect(page.locator("#conteudo")).toContainText("ainda não foi construído (Etapa 5)");
+  await abrir(page, "#/gestao/transportes");
+  await expect(page.locator("#conteudo")).toContainText("ainda não foi construído (Fase 2)");
   await expect(page.locator("#conteudo")).toContainText("nada aqui simula dados");
 });
 
@@ -126,7 +126,7 @@ test("busca no cabeçalho", async ({ page }) => {
 
 test("notificações: contador e marcar como lidas", async ({ page }) => {
   await abrir(page);
-  await expect(page.locator(".contador")).toHaveText("3");
+  await expect(page.locator(".contador")).toHaveText("4");
   await page.getByRole("button", { name: /Notificações/ }).click();
   await expect(page.locator("#painel-notificacoes")).toContainText("Calculadoras disponíveis");
   await page.locator("#painel-notificacoes").getByRole("button", { name: "Marcar como lidas" }).click();

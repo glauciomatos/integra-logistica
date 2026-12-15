@@ -1,6 +1,48 @@
 # Status do projeto
 
-Atualizado em 15/12/2026 · **Etapas 1 a 4 concluídas.** Próxima: etapa 5 (gestão empresarial).
+Atualizado em 15/12/2026 · **Etapas 1 a 7 concluídas no app HTML.** Próximo: publicar (precisa de autorização) e a fase 2.
+
+## Etapa 7 — versão instalável e pacote para publicação
+- PWA gerada por `npm run html` em `dist-pwa/`: manifesto (nome, ícones 192/512, tela cheia), service worker com cache
+  versionado e CSP ajustada só para manifesto e worker. Teste automatizado sobe um servidor HTTP local, confirma o
+  service worker ativo e abre o app desligado da rede.
+- Pacote `integra-logistica-pwa.zip` pronto para qualquer hospedagem estática com HTTPS.
+- **Não publicado**: a publicação depende de autorização e da escolha da hospedagem pelo responsável.
+
+## Etapa 6 — relatórios e integração
+- Relatórios operacionais (movimentações, posição, recebimentos, expedições, ocorrências) com filtro por período,
+  planilha CSV (ponto e vírgula, acentos e proteção contra fórmulas) e PDF pela impressão (só o documento sai no papel).
+- Relatório gerencial: OTD de expedição, acuracidade dos inventários, ocupação, taxa de ruptura, entradas/saídas,
+  recebimentos com divergência, ocorrências, giro e cobertura por produto. Todos usam as calculadoras da etapa 2
+  (`viaCalculadora`), com estoque inicial/final reconstruído pelo histórico.
+- Evolução mensal (6 meses) com gráficos de barras acessíveis (descrição, tabela e detalhe ao passar o mouse).
+- Exportações centralizadas; backup completo inclui a gestão.
+- "Aplicar na prática": lições levam às telas, checklists e modelos; fichas de indicador levam ao relatório com dados reais;
+  ficha do produto leva às calculadoras de ponto de pedido, estoque de segurança e peso por posição.
+- Revisão de segurança: todo texto escapado; ids e códigos importados validados por padrão (viram atributos HTML);
+  CSV protegido; CSP sem rede; permissões checadas nas regras e na interface.
+
+## Etapa 5 — gestão empresarial (no app HTML)
+- Regras puras em `src/lib/gestao` (25 testes): categorias, produtos (código único, mínimo, peso, ONU/classe validados),
+  endereços rua-prédio-nível-posição, movimentações imutáveis (entrada, saída, transferência, ajustes com motivo e aprovação),
+  saldo sempre derivado do histórico, disponível = saldo − separado, alertas de reposição, ocupação.
+- Compras: fornecedores (CNPJ validado), pedidos com recebido por item e situação aberto/parcial/recebido/cancelado.
+- Recebimento: chegada com NF (chave de 44 dígitos validada), conferência cega, divergências (falta, sobra, avaria, fora da
+  nota, nota × pedido), aprovação de gestor quando há divergência, entrada só do conferido em bom estado, ocorrências automáticas.
+- Expedição: pedido com prazo, lista de separação por endereço com reserva, ruptura registrada, conferência que bloqueia
+  liberação se não bater, romaneio com placa, motorista e lacre que dá saída no estoque e marca atraso.
+- Inventário rotativo com contagem cega, acuracidade e ajustes aprovados.
+- Checklists (4, a partir das lições M1–M3) com histórico; modelos imprimíveis (ficha de conferência, inventário,
+  ocorrência, romaneio, plano de ação).
+- Demonstração com dados fictícios, identificada em todas as telas e documentos, gerada pelas próprias regras.
+- Cadastro com histórico é inativado, nunca excluído. Registro de operações em Atividades.
+- Fase 2 (fora do MVP aprovado): transportes, distribuição, planejamento, ferramentas de gestão.
+
+## Testes realizados nas etapas 5 a 7 (15/12/2026)
+- 131 testes unitários (25 novos de gestão, relatórios, demonstração e saneamento).
+- 32 testes de tela: fluxo completo cadastro → compra → recebimento com divergência → expedição → relatório e planilha;
+  demonstração, inventário e gráficos; checklist; perfis (profissional não aprova divergência, estudante não vê gestão);
+  celular sem rolagem lateral; PWA instalável e offline. Lint e typecheck sem erros.
 
 ## Etapa 4 — aprendizagem (no app HTML)
 - Conteúdo em `src/lib/aprendizagem`, escrito a partir dos materiais M1 a M4 (fonte indicada em cada lição e caso):
@@ -82,7 +124,9 @@ cadastro de usuário com validação e persistência, inativação, proteção d
 refletida no menu, dados da empresa com validação de CNPJ, gaveta e navegação inferior no celular sem rolagem horizontal.
 
 ## Funcionalidades pendentes
-- Etapas 5 a 7 do plano (gestão, relatórios, publicação).
+- Publicação (aguarda autorização e escolha da hospedagem).
+- Fase 2: transportes, distribuição, compras completo, planejamento, ferramentas de gestão, assistente de IA.
+- Telas de gestão na versão Next.js com PostgreSQL (as regras de `src/lib/gestao` já servem às duas).
 - Trilhas de outras áreas (estoques, transportes, compras) dependem de material de base.
 - Progresso de aprendizagem por usuário no servidor (hoje fica no aparelho).
 - Acompanhamento de indicadores ao longo do tempo (série histórica e gráfico) fica para a etapa 6 (relatórios).
@@ -100,5 +144,5 @@ refletida no menu, dados da empresa com validação de CNPJ, gaveta e navegaçã
 - Ainda sem repositório Git remoto: o código está salvo na pasta do projeto até o repositório ser criado.
 
 ## Próximas atividades
-1. Etapa 5: estoque (produtos, categorias, entradas, saídas, saldo, histórico, mínimo e alertas) e armazenagem.
+1. Publicar a PWA na hospedagem escolhida, com autorização.
 2. Enviar o código para o repositório assim que ele for criado.

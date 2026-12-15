@@ -55,11 +55,12 @@ import { formatarDuracao, formatarHora, lerHora, lerNumero } from "@/lib/calcula
 import { AREAS, INDICADORES, POLARIDADE, indicadorDoCalculo, indicadorPorSlug, type AreaIndicador, type Indicador } from "@/lib/indicadores";
 import { PAPEIS_PADRAO, PERMISSOES, type ChavePapel, type ChavePermissao } from "@/lib/acesso/permissoes";
 import { ICONES } from "./icones.gerado";
+import { CHAVE_GESTAO, criarGestao } from "./gestao";
 
 // ---------------------------------------------------------------- utilidades
 const NOME_APP = "Integra Logística";
 const CHAVE = "integra-logistica:v1";
-const ETAPAS_CONCLUIDAS = 4;
+const ETAPAS_CONCLUIDAS = 7;
 const TOTAL_ETAPAS = 7;
 
 function esc(s: unknown) {
@@ -214,13 +215,13 @@ function permitido(item: ItemMenu) {
   return lista.some((p) => permissoes().includes(p));
 }
 /** O que já funciona nesta versão HTML (sem servidor). */
-const DISPONIVEL_HTML = new Set(["dashboard", "visao-geral", "atividades", "calculadoras", "indicadores", "perfis", "configuracoes-empresa", "biblioteca", "trilhas", "exercicios", "avaliacoes", "estudos-de-caso", "laboratorio"]);
-const REQUER_SERVIDOR = new Set(["usuarios"]);
+const DISPONIVEL_HTML = new Set(["dashboard", "visao-geral", "atividades", "calculadoras", "indicadores", "perfis", "configuracoes-empresa", "biblioteca", "trilhas", "exercicios", "avaliacoes", "estudos-de-caso", "laboratorio", "estoques", "armazenagem", "recebimento", "expedicao", "compras", "checklists", "modelos", "rel-operacionais", "rel-gerenciais", "rel-indicadores", "exportacoes"]);
+const REQUER_SERVIDOR = new Set(["usuarios", "conteudos"]);
 function situacao(item: ItemMenu): { tipo: "ok" } | { tipo: "servidor" } | { tipo: "em-breve"; texto: string } {
   if (DISPONIVEL_HTML.has(item.chave)) return { tipo: "ok" };
   if (REQUER_SERVIDOR.has(item.chave)) return { tipo: "servidor" };
   const d = item.disponibilidade;
-  return { tipo: "em-breve", texto: d.tipo === "em-breve" ? `Etapa ${d.etapa}${d.fase === "Fase 2" ? " · Fase 2" : ""}` : "Versão com servidor" };
+  return { tipo: "em-breve", texto: d.tipo === "em-breve" ? (d.fase === "Fase 2" ? "Fase 2" : `Etapa ${d.etapa}`) : "Versão com servidor" };
 }
 function menuVisivel(): SecaoMenu[] {
   return MENU.map((s) => ({ ...s, itens: s.itens.filter(permitido) })).filter((s) => s.itens.length > 0);
@@ -231,6 +232,7 @@ const TODOS = MENU.flatMap((s) => s.itens);
 const AVISOS = [
   { id: "etapa2", titulo: "Calculadoras disponíveis", texto: "As 16 calculadoras da etapa 2 já podem ser usadas, com fórmula, exemplo e conferência dos cálculos.", link: "#/ferramentas/calculadoras", icone: "Calculator" },
   { id: "backup", titulo: "Seus dados ficam neste aparelho", texto: "O histórico e os favoritos ficam salvos só neste navegador. Faça um backup em Configurações.", link: "#/configuracoes", icone: "Save" },
+  { id: "gestao-etapa5", titulo: "Gestão logística disponível", texto: "Estoques, armazenagem, compras, recebimento com conferência cega, expedição até o romaneio, inventário, checklists e relatórios. Há uma demonstração com dados fictícios.", link: "#/gestao/estoques", icone: "Warehouse" },
   { id: "kpis-etapa3", titulo: "Biblioteca de indicadores disponível", texto: "10 indicadores com definição, fórmula, interpretação, ações corretivas e cálculo na própria ficha.", link: "#/ferramentas/indicadores", icone: "Gauge" },
 ];
 const naoLidas = () => AVISOS.filter((a) => !estado.lidas.includes(a.id)).length;
@@ -335,7 +337,7 @@ function paginaDashboard() {
     <h1 id="ola">${saudacao()}, ${esc(estado.perfil.nome.split(" ")[0])}</h1>
     <p>Perfil: ${esc(papel.nome)}. Escolha um ambiente para começar.</p>
     <div class="ambientes">
-      ${amb("Gestão logística", "Warehouse", "/visao-geral", "Estoques, armazenagem, recebimento, expedição e transportes.", "Em construção · etapa 5")}
+      ${amb("Gestão logística", "Warehouse", "/gestao/estoques", "Estoques, armazenagem, compras, recebimento, expedição, inventário e relatórios.", "Disponível")}
       ${amb("Ferramentas técnicas", "Calculator", "/ferramentas/calculadoras", "16 calculadoras e 10 indicadores, com fórmula, exemplo e conferência.", "Disponível")}
       ${amb("Aprendizagem", "GraduationCap", "/aprendizagem/trilhas", "Biblioteca, trilha, exercícios, avaliações, estudos de caso e simulações.", "Disponível")}
     </div>
@@ -359,11 +361,12 @@ function paginaDashboard() {
       <h2 id="t-trilhas">${ic("GraduationCap")} Trilhas em andamento</h2>
       ${cartaoTrilhaResumo()}
     </section>
+    ${permissoes().includes("gestao:ler") ? `<section class="cartao" aria-labelledby="t-gestao"><h2 id="t-gestao">${ic("Warehouse")} Operação hoje</h2>${gestao.resumoDashboard().html}</section>` : ""}
     <section class="cartao" aria-labelledby="t-and">
       <h2 id="t-and">${ic("ListChecks")} Andamento da plataforma</h2>
       <div style="display:flex;gap:16px;align-items:center">
         <div class="anel" style="--p:${perc}" role="img" aria-label="${ETAPAS_CONCLUIDAS} de ${TOTAL_ETAPAS} etapas concluídas"><span>${perc}%</span></div>
-        <div><b>${ETAPAS_CONCLUIDAS} de ${TOTAL_ETAPAS} etapas concluídas</b><p class="suave pequeno">Etapa 1: estrutura central. Etapa 2: calculadoras. Etapa 3: indicadores. Etapa 4: aprendizagem. Próxima: gestão empresarial.</p><a href="#/visao-geral">Ver o que vem a seguir</a></div>
+        <div><b>${ETAPAS_CONCLUIDAS} de ${TOTAL_ETAPAS} etapas concluídas</b><p class="suave pequeno">Estrutura, calculadoras, indicadores, aprendizagem, gestão, relatórios e versão instalável. Próximo passo: publicar, com a sua autorização.</p><a href="#/visao-geral">Ver o que vem a seguir</a></div>
       </div>
     </section>
   </div>
@@ -416,8 +419,19 @@ function paginaVisaoGeral() {
 function paginaAtividades() {
   const acoes = estado.historico.length ? `<button class="botao perigo pequeno" data-acao="limpar-historico">${ic("Trash2")} Limpar histórico</button>` : "";
   return (
-    cabecalho("Atividades recentes", "Cálculos que você salvou neste aparelho, do mais novo para o mais antigo.", [["/", "Início"]], acoes) +
-    `<section class="cartao">${estado.historico.length ? listaHistorico(estado.historico) : vazio("ClockFading", 'Nenhuma atividade ainda. Abra uma <a href="#/ferramentas/calculadoras">calculadora</a>, calcule e toque em “Salvar no histórico”.')}</section>`
+    cabecalho("Atividades recentes", "Cálculos salvos e operações registradas neste aparelho, do mais novo para o mais antigo.", [["/", "Início"]], acoes) +
+    `<section class="cartao"><h2>${ic("Calculator")} Cálculos salvos</h2>${estado.historico.length ? listaHistorico(estado.historico) : vazio("ClockFading", 'Nenhum cálculo salvo. Abra uma <a href="#/ferramentas/calculadoras">calculadora</a>, calcule e toque em “Salvar no histórico”.')}</section>` +
+    (permissoes().includes("gestao:ler")
+      ? `<section class="cartao" style="margin-top:16px"><h2>${ic("ShieldCheck")} Registro de operações da gestão</h2>${
+          gestao.auditoria().length
+            ? `<ul class="lista">${gestao
+                .auditoria()
+                .slice(0, 50)
+                .map((a) => `<li>${ic("History")}<div style="flex:1;min-width:0"><b>${esc(a.acao)}</b> <span class="suave">${esc(a.detalhe)}</span><div class="suave pequeno">${esc(a.usuario)} · ${esc(dataHora(a.data))}</div></div></li>`)
+                .join("")}</ul>`
+            : vazio("ShieldCheck", "Nenhuma operação registrada.")
+        }</section>`
+      : "")
   );
 }
 
@@ -556,6 +570,7 @@ function paginaIndicadores(params: URLSearchParams) {
     `<div class="filtros" role="group" aria-label="Filtrar por área">${chips}</div><div class="grade g3">${cards}</div>`
   );
 }
+const COM_DADOS = new Set(["otd", "giro-de-estoque", "cobertura-de-estoque", "acuracidade-de-estoque", "taxa-de-ruptura", "ocupacao-de-armazenagem"]);
 function paginaIndicador(slug: string, params: URLSearchParams) {
   const i = indicadorPorSlug(slug);
   const c = i ? porSlug(i.calculo) : undefined;
@@ -584,6 +599,7 @@ function paginaIndicador(slug: string, params: URLSearchParams) {
     <section class="cartao" aria-labelledby="t-acoes"><h2 id="t-acoes">${ic("ListChecks")} Possíveis ações corretivas</h2><ul>${i.acoes.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></section>
     <section class="cartao" aria-labelledby="t-rel"><h2 id="t-rel">${ic("Workflow")} Indicadores relacionados</h2><ul class="lista">${relacionados.map((r) => `<li>${ic("Gauge")}<a href="#/ferramentas/indicadores/${r.slug}">${esc(nomeIndicador(r))}</a></li>`).join("")}</ul></section>
   </div>
+  ${COM_DADOS.has(i.slug) && permissoes().some((p) => p.startsWith("relatorios:gerenciais")) ? `<div class="aviso" style="margin-top:16px">${ic("ChartPie")}<span><b>Aplicar na prática:</b> veja este indicador calculado com os dados da operação no <a href="#/relatorios/gerenciais">relatório gerencial</a> e a evolução mês a mês em <a href="#/relatorios/indicadores">Evolução dos indicadores</a>.</span></div>` : ""}
   ${i.materiais ? `<div class="aviso" style="margin-top:16px">${ic("GraduationCap")}<span><b>Ligação com os materiais:</b> ${esc(i.materiais)}</span></div>` : ""}
   <details class="secao"><summary>${ic("Info")} Premissas do cálculo</summary><div class="corpo"><ul>${c.premissas.map((p) => `<li>${esc(p)}</li>`).join("")}</ul></div></details>
   <details class="secao"><summary>${ic("Library")} Fonte</summary><div class="corpo"><p><span class="selo">Conteúdo complementar</span></p><p>Os materiais enviados não trazem este indicador com fórmula. A ficha segue a literatura clássica de logística:</p><ul>${i.referencias.map((r) => `<li>${esc(r)}</li>`).join("")}</ul></div></details>
@@ -678,7 +694,7 @@ function paginaConfiguracoes() {
         <div class="acoes">${confirmarApagar ? `<button class="botao perigo" data-acao="apagar-confirmado">${ic("Trash2")} Confirmar: apagar tudo</button><button class="botao secundario" data-acao="apagar-cancelar">Cancelar</button>` : `<button class="botao perigo" data-acao="apagar">${ic("Trash2")} Apagar dados</button>`}</div>
       </section>
     </div>
-    <section class="cartao" style="margin-top:16px"><h2>${ic("Info")} Sobre esta versão</h2><p class="suave">${NOME_APP} (nome provisório) · versão em arquivo único da etapa 2. Funciona sem internet. A versão com servidor (login, banco de dados, várias empresas) continua guardada e será publicada quando o repositório estiver pronto.</p></section>`
+    <section class="cartao" style="margin-top:16px"><h2>${ic("Info")} Sobre esta versão</h2><p class="suave">${NOME_APP} (nome provisório) · versão em arquivo único (etapas 1 a 7). Funciona sem internet; os dados ficam só neste navegador. A versão com servidor (login, banco de dados, várias empresas) continua guardada e será publicada quando o repositório estiver pronto.</p></section>`
   );
 }
 
@@ -696,7 +712,7 @@ function paginaEmBreve(item: ItemMenu) {
   const servidor = st.tipo === "servidor";
   return (
     cabecalho(item.titulo, item.descricao, [["/", "Início"], ["/visao-geral", "Visão geral"]]) +
-    `<section class="cartao">${vazio(item.icone, servidor ? "Este módulo precisa da versão com servidor (login e banco de dados). Ele já existe lá e será liberado quando a plataforma for publicada." : `Este módulo ainda não foi construído (${esc(st.tipo === "em-breve" ? st.texto : "")}). Para não confundir, nada aqui simula dados.`)}
+    `<section class="cartao">${vazio(item.icone, servidor ? "Este módulo precisa da versão com servidor (login, banco de dados e várias pessoas usando a mesma base). Nesta versão em arquivo único, os dados ficam só neste aparelho." : `Este módulo ainda não foi construído (${esc(st.tipo === "em-breve" ? st.texto : "")}). Para não confundir, nada aqui simula dados.`)}
     <div class="acoes" style="justify-content:center"><a class="botao" href="#/ferramentas/calculadoras">${ic("Calculator")} Ir para as calculadoras</a><a class="botao secundario" href="#/visao-geral">Ver o planejamento</a></div></section>`
   );
 }
@@ -751,6 +767,22 @@ function render() {
       case "estudos-de-caso":
       case "laboratorio": {
         const r = paginaAprendizagem(item.chave, caminho.slice(item.href.length + 1), params);
+        html = r.html;
+        titulo = r.titulo ?? item.titulo;
+        break;
+      }
+      case "estoques":
+      case "armazenagem":
+      case "recebimento":
+      case "expedicao":
+      case "compras":
+      case "checklists":
+      case "modelos":
+      case "rel-operacionais":
+      case "rel-gerenciais":
+      case "rel-indicadores":
+      case "exportacoes": {
+        const r = gestao.pagina(item.chave, caminho.slice(item.href.length + 1), params) ?? { html: paginaEmBreve(item) };
         html = r.html;
         titulo = r.titulo ?? item.titulo;
         break;
@@ -901,7 +933,7 @@ const acoes: Record<string, (el: HTMLElement) => void> = {
     aviso("Histórico apagado");
   },
   exportar: () => {
-    const dados = JSON.stringify({ app: "integra-logistica", versao: 1, exportadoEm: new Date().toISOString(), dados: estado }, null, 2);
+    const dados = JSON.stringify({ app: "integra-logistica", versao: 1, exportadoEm: new Date().toISOString(), dados: estado, gestao: gestao.obter() }, null, 2);
     const url = URL.createObjectURL(new Blob([dados], { type: "application/json" }));
     const a = document.createElement("a");
     a.href = url;
@@ -923,6 +955,7 @@ const acoes: Record<string, (el: HTMLElement) => void> = {
   "apagar-confirmado": () => {
     confirmarApagar = false;
     estado = structuredClone(PADRAO);
+    gestao.apagarTudo();
     try {
       localStorage.removeItem(CHAVE);
     } catch {
@@ -1009,10 +1042,11 @@ document.addEventListener("submit", (ev) => {
 async function importar(arquivo: File) {
   const msg = () => document.getElementById("msg-backup")!;
   try {
-    if (arquivo.size > 2_000_000) throw new Error("grande");
+    if (arquivo.size > 20_000_000) throw new Error("grande");
     const json = JSON.parse(await arquivo.text());
     if (json?.app !== "integra-logistica" || !json.dados) throw new Error("formato");
     estado = sanear(json.dados);
+    if (json.gestao) gestao.substituir(json.gestao);
     salvar();
     render();
     aviso("Dados importados");
@@ -1030,6 +1064,7 @@ function buscar(termo: string) {
   const itens = [
     ...(permissoes().includes("ferramentas:usar") ? CALCULADORAS.map((c) => ({ href: `/ferramentas/calculadoras/${c.slug}`, titulo: c.titulo, sub: `Calculadora · ${CATEGORIAS[c.categoria].titulo}`, icone: ICONE_CAT[c.categoria], chave: normalizar(`${c.titulo} ${c.resumo} ${CATEGORIAS[c.categoria].titulo}`) })) : []),
     ...(permissoes().includes("ferramentas:usar") ? INDICADORES.map((i) => ({ href: `/ferramentas/indicadores/${i.slug}`, titulo: nomeIndicador(i), sub: `Indicador · ${AREAS[i.area]}`, icone: "Gauge", chave: normalizar(`${i.sigla ?? ""} ${i.nome} ${i.definicao} indicador kpi`) })) : []),
+    ...(permissoes().includes("gestao:ler") ? gestao.itensBusca() : []),
     ...menuVisivel().flatMap((s) => s.itens.map((i) => ({ href: i.href, titulo: i.titulo, sub: s.titulo, icone: i.icone, chave: normalizar(`${i.titulo} ${i.descricao} ${s.titulo}`) }))),
   ]
     .filter((x) => t.split(/\s+/).every((p) => x.chave.includes(p)))
@@ -1074,6 +1109,10 @@ window.addEventListener("hashchange", () => {
 window.addEventListener("storage", (ev) => {
   if (ev.key === CHAVE) {
     estado = carregar();
+    render();
+  }
+  if (ev.key === CHAVE_GESTAO) {
+    gestao.recarregar();
     render();
   }
 });
@@ -1264,6 +1303,26 @@ function paginaBiblioteca(params: URLSearchParams) {
   );
 }
 
+/** Ligação da lição com a operação (gestão, checklists e modelos). */
+const APLICAR: Record<string, [string, string, string][]> = {
+  "duas-portas": [["/gestao/recebimento", "PackageCheck", "Recebimento na gestão"], ["/gestao/expedicao", "PackageOpen", "Expedição na gestão"]],
+  "etapas-recebimento": [["/gestao/recebimento", "PackageCheck", "Registrar um recebimento com conferência cega"], ["/ferramentas/checklists/recebimento", "ListChecks", "Checklist de recebimento"], ["/gestao/armazenagem", "Warehouse", "Endereços do armazém"]],
+  "etapas-expedicao": [["/gestao/expedicao", "PackageOpen", "Separar, conferir e emitir romaneio"], ["/ferramentas/checklists/expedicao", "ListChecks", "Checklist de expedição"]],
+  documentos: [["/ferramentas/modelos/ficha-conferencia", "FileText", "Ficha de conferência"], ["/ferramentas/modelos/romaneio", "FileText", "Romaneio"]],
+  "estados-e-risco": [["/gestao/estoques/produtos", "Boxes", "Cadastrar produto com classe de risco"]],
+  "produtos-perigosos": [["/ferramentas/checklists/produtos-perigosos", "ListChecks", "Checklist de produtos perigosos"], ["/gestao/estoques/produtos", "Boxes", "Produtos com número ONU"]],
+  "peso-e-posicao": [["/gestao/armazenagem", "Warehouse", "Conteúdo de cada endereço"]],
+  "manual-automatico": [["/gestao/recebimento", "PackageCheck", "Recebimento na gestão"]],
+  "documentos-fornecedor": [["/gestao/compras", "ShoppingCart", "Pedidos de compra"], ["/gestao/recebimento/novo", "PackageCheck", "Comparar nota × pedido"]],
+  "seguranca-doca": [["/ferramentas/checklists/seguranca-doca", "ListChecks", "Checklist de segurança na doca"]],
+};
+function aplicarNaPratica(licao: string) {
+  const links = (APLICAR[licao] ?? []).filter(([href]) => {
+    const item = itemDaRota(href);
+    return !item || permitido(item);
+  });
+  return links.length ? `<section class="cartao" aria-labelledby="t-aplicar"><h2 id="t-aplicar">${ic("Wrench")} Aplicar na prática</h2><ul class="lista">${links.map(([h, i, t]) => `<li>${ic(i)}<a href="#${h}">${esc(t)}</a></li>`).join("")}</ul></section>` : "";
+}
 function paginaLicao(id: string) {
   const l = licaoPorId(id);
   if (!l) return { html: paginaNaoEncontrada() };
@@ -1283,6 +1342,7 @@ function paginaLicao(id: string) {
     <aside style="display:grid;gap:16px;align-content:start">
       <section class="cartao" aria-labelledby="t-chave"><h2 id="t-chave">${ic("Key")} Pontos-chave</h2><ul class="texto-lista">${l.pontosChave.map((p) => `<li>${esc(p)}</li>`).join("")}</ul></section>
       ${pratica}
+      ${aplicarNaPratica(l.id)}
       <section class="cartao"><button class="botao" style="width:100%" data-acao="marcar-lida" data-id="${l.id}" aria-pressed="${lida}">${ic(lida ? "Undo2" : "Check")} ${lida ? "Desmarcar leitura" : "Marcar como lida"}</button>
       <div style="margin-top:10px">${linkProxima("licao", l.id)}</div></section>
     </aside></div>`;
@@ -1664,6 +1724,26 @@ document.addEventListener("submit", (ev) => {
     <p class="nota-final"><b>${formatarNumero(nota, 1)}</b> <span class="suave">de 100 · mínimo ${minimo}</span></p><div>${detalhe}</div>
     <p class="suave pequeno">${ok ? "Resultado salvo na trilha." : "Veja as explicações em cada questão e tente de novo. Vale a melhor nota."}</p></section>`;
   caixa.scrollIntoView({ behavior: "smooth", block: "nearest" });
+});
+
+// ---------------------------------------------------------------- gestão, checklists, modelos e relatórios (etapas 5 e 6)
+const gestao = criarGestao({
+  esc,
+  ic,
+  cabecalho,
+  vazio,
+  aviso,
+  render: () => render(),
+  pode: (p) => permissoes().includes(p),
+  usuario: () => estado.perfil.nome,
+  novoId: idNovo,
+});
+Object.assign(acoes, gestao.acoes);
+document.addEventListener("submit", (ev) => {
+  gestao.aoEnviar(ev.target as HTMLFormElement);
+});
+document.addEventListener("change", (ev) => {
+  gestao.aoMudar(ev.target as HTMLElement);
 });
 
 render();

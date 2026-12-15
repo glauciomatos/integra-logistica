@@ -37,3 +37,14 @@ test("celular: aprendizagem offline sem rolagem lateral", async ({ page, context
   expect(opcao!.height).toBeGreaterThanOrEqual(44);
   expect(erros).toEqual([]);
 });
+
+test("celular: gestão e relatórios sem rolagem lateral", async ({ page }) => {
+  const { erros } = await abrir(page, "#/gestao/estoques");
+  await page.getByRole("button", { name: "Carregar demonstração" }).click();
+  for (const h of ["#/gestao/estoques", "#/gestao/estoques/movimentacoes", "#/gestao/armazenagem", "#/gestao/recebimento/novo", "#/gestao/expedicao", "#/gestao/expedicao/romaneios", "#/gestao/compras/novo", "#/ferramentas/checklists/recebimento", "#/ferramentas/modelos/ficha-conferencia", "#/relatorios/gerenciais", "#/relatorios/indicadores", "#/relatorios/operacionais"]) {
+    await page.goto(page.url().split("#")[0] + h);
+    await expect(page.locator("h1")).not.toBeEmpty();
+    await semRolagemLateral(page);
+  }
+  expect(erros).toEqual([]);
+});
