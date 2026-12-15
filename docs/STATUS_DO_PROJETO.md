@@ -1,6 +1,21 @@
 # Status do projeto
 
-Atualizado em 15/12/2026 · **Etapas 1, 2 e 3 concluídas.** Próxima: etapa 4 (aprendizagem).
+Atualizado em 15/12/2026 · **Etapas 1 a 4 concluídas.** Próxima: etapa 5 (gestão empresarial).
+
+## Etapa 4 — aprendizagem (no app HTML)
+- Conteúdo em `src/lib/aprendizagem`, escrito a partir dos materiais M1 a M4 (fonte indicada em cada lição e caso):
+  10 lições em 6 áreas, glossário com 26 termos, 3 listas de exercícios (35 questões), 3 avaliações de módulo (21 questões),
+  2 estudos de caso (offshore e e-commerce, 100 pontos pela rubrica do material) e 2 simulações.
+- Trilha "Recebimento e Expedição" com 4 módulos e 20 etapas; critérios: lições lidas, 70% nos exercícios,
+  simulações feitas, nota ≥ 70 nas avaliações e nos casos. Vale a melhor nota.
+- Telas: biblioteca (filtro por área, glossário com busca), lição (pontos-chave, links para calculadoras/indicadores,
+  "marcar como lida", próxima etapa), trilha (progresso por módulo), exercícios (correção na hora com explicação),
+  avaliações e estudos de caso (exigem todas as respostas, nota, pontos por seção, gabarito comentado),
+  laboratório (separação até o corte; doca manual × automático com comparação de tempos).
+- Progresso salvo no aparelho e saneado ao carregar/importar; dashboard mostra o anel da trilha e o próximo passo.
+- Questões de IA do material (aviso ao fornecedor) viraram "escolha o aviso correto": nenhuma resposta simulada de IA.
+- Testes: 15 testes unitários de correção e progresso; 9 testes de tela novos (8 no computador, 1 no celular offline).
+  Totais: 106 unitários e 26 de tela, todos passando; lint e typecheck sem erros.
 
 ## Etapa 3 — biblioteca de indicadores (no app HTML)
 - 10 indicadores (`src/lib/indicadores`): OTIF, OTD, giro, cobertura, acuracidade, taxa de ruptura, produtividade de separação,
@@ -67,7 +82,9 @@ cadastro de usuário com validação e persistência, inativação, proteção d
 refletida no menu, dados da empresa com validação de CNPJ, gaveta e navegação inferior no celular sem rolagem horizontal.
 
 ## Funcionalidades pendentes
-- Etapas 4 a 7 do plano (aprendizagem, gestão, relatórios, publicação).
+- Etapas 5 a 7 do plano (gestão, relatórios, publicação).
+- Trilhas de outras áreas (estoques, transportes, compras) dependem de material de base.
+- Progresso de aprendizagem por usuário no servidor (hoje fica no aparelho).
 - Acompanhamento de indicadores ao longo do tempo (série histórica e gráfico) fica para a etapa 6 (relatórios).
 - Página de calculadoras na versão Next.js (o motor e os testes já estão prontos; falta a tela).
 - Row-Level Security no PostgreSQL como reforço do isolamento (hoje o isolamento é feito na camada de acesso do servidor).
@@ -83,5 +100,5 @@ refletida no menu, dados da empresa com validação de CNPJ, gaveta e navegaçã
 - Ainda sem repositório Git remoto: o código está salvo na pasta do projeto até o repositório ser criado.
 
 ## Próximas atividades
-1. Etapa 4: biblioteca de conteúdos, trilha Recebimento e Expedição, exercícios, avaliações e estudos de caso a partir dos materiais.
+1. Etapa 5: estoque (produtos, categorias, entradas, saídas, saldo, histórico, mínimo e alertas) e armazenagem.
 2. Enviar o código para o repositório assim que ele for criado.

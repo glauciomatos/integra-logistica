@@ -24,3 +24,16 @@ test("celular: navegação inferior, menu em gaveta e sem rolagem lateral", asyn
   expect(altura!.height).toBeGreaterThanOrEqual(44);
   expect(erros).toEqual([]);
 });
+
+test("celular: aprendizagem offline sem rolagem lateral", async ({ page, context }) => {
+  await context.setOffline(true);
+  const { erros } = await abrir(page);
+  for (const h of ["#/aprendizagem/biblioteca", "#/aprendizagem/biblioteca/documentos", "#/aprendizagem/trilhas/recebimento-expedicao", "#/aprendizagem/exercicios/ex-materiais", "#/aprendizagem/estudos-de-caso/caso-offshore", "#/aprendizagem/laboratorio/sim-corte", "#/aprendizagem/laboratorio/sim-doca"]) {
+    await page.goto(page.url().split("#")[0] + h);
+    await expect(page.locator("h1")).not.toBeEmpty();
+    await semRolagemLateral(page);
+  }
+  const opcao = await page.locator(".botao").first().boundingBox();
+  expect(opcao!.height).toBeGreaterThanOrEqual(44);
+  expect(erros).toEqual([]);
+});

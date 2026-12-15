@@ -29,6 +29,7 @@ Toda a interface é em **português do Brasil**. O nome provisório é "Integra 
 - Temas por `data-tema` no `<html>`: `automatico`, `marinho-claro`, `marinho-escuro`, `roxo-escuro`. Cores só via tokens (`bg-superficie`, `text-destaque`…), nunca hex no componente.
 
 - Calculadoras: `src/lib/calculadoras` (puro). Cada calculadora traz `verificacao` (casos esperados) usada nos testes e no botão "Conferir os cálculos". Nova fórmula só com fonte (material ou referência em `fontes.ts`) e caso de verificação.
+- Aprendizagem: `src/lib/aprendizagem` (lições, questões, casos, trilha, simulações). Todo conteúdo novo cita o material (M1–M4); sem material, não invente: marque como complementar com fonte. Correção e progresso são puros e testados.
 - Indicadores: `src/lib/indicadores` (fichas). Cada ficha aponta `calculo` para um slug de `TODAS_CALCULADORAS`; não repita fórmula.
 - App HTML de arquivo único: `html-app/` (app.ts, estilo.css, modelo.html) + `scripts/gerar-html.mjs`; reusa calculadoras, menu e perfis de `src/lib`. Sem recursos externos (CSP bloqueia rede).
 

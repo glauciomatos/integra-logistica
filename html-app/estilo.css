@@ -182,3 +182,48 @@ table.tabela{width:100%;border-collapse:collapse;font-size:.9rem}
 @media (max-width:520px){.g4{grid-template-columns:1fr 1fr}.busca input{font-size:16px}.indicador .valor{font-size:1.5rem}h1{font-size:1.35rem}}
 @media print{.menu,.topo,.nav-inferior,.acoes,.botao{display:none!important}.casca{display:block}.conteudo{margin:0}}
 .sigla{font-weight:800;color:var(--destaque);letter-spacing:.04em}
+/* etapa 4 · aprendizagem */
+.topo-card{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.topo-card h2{margin:0}
+.licao-layout{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}
+.texto-licao h2{font-size:1.05rem;margin:18px 0 6px}
+.texto-licao h2:first-child{margin-top:0}
+.texto-licao p{line-height:1.6;margin:0 0 10px}
+.texto-lista{margin:6px 0 10px;padding-left:20px;line-height:1.55}
+.texto-lista li{margin:4px 0}
+.rolagem{overflow-x:auto;margin-bottom:6px}
+.pilha{display:grid;gap:12px}
+.barra{height:8px;border-radius:99px;background:var(--superficie-2);overflow:hidden}
+.barra span{display:block;height:100%;background:var(--destaque);border-radius:99px}
+.aviso.ok{background:var(--ok-suave)}
+.questao{border:0;padding:0;margin:0 0 14px;min-width:0}
+.questao legend{display:flex;gap:10px;font-weight:600;margin-bottom:10px;padding:0;line-height:1.45}
+.questao legend .num{flex:none;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--destaque-suave);color:var(--destaque);font-size:.85rem}
+.questao.certa legend .num{background:var(--ok-suave);color:var(--ok)}
+.questao.errada legend .num{background:var(--critico-suave);color:var(--critico)}
+.opcoes-q{display:grid;gap:8px}
+.opcao-q{display:flex;gap:10px;align-items:flex-start;padding:12px;min-height:52px;border:1px solid var(--borda);border-radius:12px;background:var(--superficie);cursor:pointer;line-height:1.4}
+.opcao-q:hover{border-color:var(--destaque)}
+.opcao-q:has(input:checked){border-color:var(--destaque);background:var(--destaque-suave)}
+.opcao-q input{margin-top:3px;width:18px;height:18px;flex:none;accent-color:var(--destaque)}
+.classificar{display:grid;gap:8px}
+.item-classificar{display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,220px);gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--borda)}
+.item-classificar select{min-height:48px;border:1px solid var(--borda);border-radius:10px;background:var(--superficie);color:var(--texto);font:inherit;padding:0 10px}
+.feedback:not(:empty){margin-top:10px}
+.lista.etapas li{align-items:center}
+.lista.etapas li.etapa-atual{background:var(--destaque-suave);border-radius:10px;padding-left:8px;padding-right:8px}
+.ic-etapa{flex:none;display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--superficie-2);color:var(--texto-suave)}
+.ic-etapa.feita{background:var(--ok-suave);color:var(--ok)}
+.linha-tempo{position:relative;height:34px;margin:22px 0 6px;background:var(--superficie-2);border-radius:8px}
+.linha-tempo .trabalho{position:absolute;top:6px;bottom:6px;border-radius:6px;background:var(--ok)}
+.linha-tempo .trabalho.tom-atencao{background:var(--atencao)}
+.linha-tempo .trabalho.tom-critico{background:var(--critico)}
+.linha-tempo .marca-corte{position:absolute;top:-6px;bottom:-6px;width:3px;margin-left:-1px;background:var(--texto)}
+.linha-tempo .marca-corte small{position:absolute;top:-18px;left:50%;transform:translateX(-50%);white-space:nowrap;font-weight:700;font-size:.75rem}
+.resultado-final{border-top:6px solid var(--ok)}
+.resultado-final.tom-atencao{border-top-color:var(--atencao)}
+.nota-final{font-size:1.1rem;margin:6px 0}
+.nota-final b{font-size:2.2rem}
+@media (max-width:1100px){.licao-layout{grid-template-columns:1fr}}
+@media (max-width:520px){.item-classificar{grid-template-columns:1fr}}
+@media (max-width:900px){.botao.pequeno{min-height:44px}}

@@ -1,0 +1,441 @@
+// Lições da biblioteca, escritas a partir dos materiais enviados (M1 a M3). Empresas e documentos citados são fictícios,
+// como nos próprios materiais. Não reproduzir marcas nem identidade visual dos materiais.
+import type { Licao, Termo } from "./tipos";
+
+export const LICOES: Licao[] = [
+  // ---------------------------------------------------------------- M1
+  {
+    id: "duas-portas",
+    titulo: "Recebimento e expedição: as duas portas do armazém",
+    area: "fundamentos",
+    material: "M1",
+    minutos: 10,
+    resumo: "O que é recebimento, o que é expedição, onde ficam no fluxo e como mudam do offshore para o e-commerce.",
+    blocos: [
+      {
+        tipo: "texto",
+        titulo: "Porta de entrada e porta de saída",
+        paragrafos: [
+          "Recebimento é quando a mercadoria entra: receber, conferir e registrar o que chega do fornecedor. Na padaria, é a chegada da farinha.",
+          "Expedição é quando a mercadoria sai: separar, conferir, documentar e despachar o que vai para o cliente. Na padaria, é a saída da encomenda de salgados.",
+        ],
+      },
+      { tipo: "destaque", texto: "Fluxo da mercadoria: fornecedor → recebimento → armazenagem → separação → expedição → cliente." },
+      {
+        tipo: "tabela",
+        titulo: "O caminho em dois segmentos",
+        colunas: ["Segmento", "O caminho"],
+        linhas: [
+          ["Offshore (óleo e gás)", "Fornecedor de tubos → base de apoio → barco → plataforma no mar"],
+          ["E-commerce", "Vendedor → centro de distribuição (CD) → transportadora → casa do cliente"],
+        ],
+      },
+      {
+        tipo: "lista",
+        titulo: "Palavras do dia a dia",
+        itens: [
+          "Offshore: o que fica no mar. Tudo chega à plataforma de barco.",
+          "Base de apoio: recebe dos fornecedores e expede para o barco.",
+          "Janela do barco: hora de saída que não espera ninguém.",
+          "CD (centro de distribuição): grande armazém que recebe e despacha.",
+          "Fulfillment: o marketplace guarda, separa e envia os produtos pelo vendedor, muitas vezes incluindo trocas e devoluções.",
+          "Corte: hora limite para o pedido sair no caminhão do dia.",
+        ],
+      },
+      {
+        tipo: "tabela",
+        titulo: "Offshore × e-commerce",
+        colunas: ["", "Offshore", "E-commerce"],
+        linhas: [
+          ["Tipo de carga", "Pesada, grande, às vezes perigosa", "Pequena, leve, muito variada"],
+          ["Volume", "Poucos itens, muito valor", "Milhares de pacotes por dia"],
+          ["Prazo", "Janela do barco", "Corte do caminhão"],
+          ["Documento de saída", "Manifesto de carga do barco", "Romaneio e etiqueta"],
+          ["Erro custa", "Equipamento parado no mar", "Atraso, devolução, nota baixa"],
+        ],
+        nota: "As etapas são as mesmas. Mudam a carga, o volume e o prazo.",
+      },
+    ],
+    pontosChave: ["Recebimento é o que entra; expedição é o que sai.", "Offshore trabalha com a janela do barco; e-commerce com o corte do caminhão.", "As etapas são as mesmas nos dois segmentos."],
+  },
+  {
+    id: "etapas-recebimento",
+    titulo: "As 6 etapas do recebimento",
+    area: "recebimento",
+    material: "M1",
+    minutos: 15,
+    resumo: "Agendar, portaria, descarregar, conferir, registrar e guardar, com a regra de ouro e os tipos de divergência.",
+    blocos: [
+      { tipo: "lista", titulo: "As etapas", numerada: true, itens: ["Agendar: marcar dia, hora e doca da chegada.", "Portaria: conferir a nota com o pedido.", "Descarregar: na doca, com o equipamento certo.", "Conferir: contar e ver se tem avaria.", "Registrar: dar entrada no sistema.", "Guardar: levar ao endereço certo."] },
+      { tipo: "destaque", texto: "Regra de ouro: só dá entrada no sistema o que foi conferido." },
+      {
+        tipo: "texto",
+        titulo: "Agenda de docas e portaria",
+        paragrafos: [
+          "A agenda mostra quem chega, a que horas e em qual doca. O que precisa embarcar ou sair primeiro passa na frente: uma válvula que vai no barco das 18h tem prioridade.",
+          "Na portaria compara-se a nota com o pedido: fornecedor, itens, quantidades, valor e destinatário. Tudo certo, libera para a doca. Com diferença, não descarrega e chama o líder ou o setor de compras.",
+        ],
+      },
+      {
+        tipo: "texto",
+        titulo: "Conferência",
+        paragrafos: [
+          "Conferir o físico é contar e olhar a mercadoria de verdade, registrando tudo na ficha de conferência, assinada pelo conferente e pelo motorista.",
+          "Na conferência cega o conferente conta sem ver a quantidade da nota, para não ser influenciado pelo número esperado.",
+        ],
+      },
+      {
+        tipo: "tabela",
+        titulo: "Divergências",
+        colunas: ["Tipo", "O que é", "Exemplo"],
+        linhas: [
+          ["Falta", "Chegou menos do que a nota", "Nota: 20 tubos · chegaram 19"],
+          ["Sobra", "Chegou mais do que a nota", "Nota: 50 capinhas · chegaram 52"],
+          ["Avaria", "Chegou danificado", "Caixa da válvula amassada"],
+          ["Troca", "Chegou item diferente", "Pediu fone preto, veio fone branco"],
+        ],
+        nota: "O que fazer: registrar, fotografar, avisar o líder e anotar no documento. Nunca mudar o número para bater com a nota.",
+      },
+      {
+        tipo: "texto",
+        titulo: "Registrar e guardar",
+        paragrafos: [
+          "No sistema de gestão do armazém (WMS) a entrada é ligada à nota e ao pedido, e o sistema mostra a diferença entre o que a nota diz e o que foi contado. O palete recebe uma etiqueta, o LPN, que funciona como a placa do palete. O coletor de dados é o aparelho de mão que lê o código de barras.",
+          "O endereço diz onde guardar. No endereço A-03-02-01: rua A (o corredor), prédio 03 (a coluna da estante), nível 02 (o andar) e posição 01 (o lugar no andar).",
+        ],
+      },
+    ],
+    pontosChave: ["Seis etapas: agendar, portaria, descarregar, conferir, registrar, guardar.", "Só dá entrada o que foi conferido.", "Divergência se registra; nunca se ajusta o número para bater com a nota."],
+    indicadores: ["acuracidade-de-estoque"],
+  },
+  {
+    id: "etapas-expedicao",
+    titulo: "As 6 etapas da expedição e o horário de corte",
+    area: "expedicao",
+    material: "M1",
+    minutos: 15,
+    resumo: "Pedido, separação, conferência, embalagem, documentação e carregamento; ondas, lacre, rastreamento e a conta do corte.",
+    blocos: [
+      { tipo: "lista", titulo: "As etapas", numerada: true, itens: ["Pedido: chega a ordem do cliente (pagamento aprovado: pode separar).", "Separar: pegar os itens no estoque.", "Conferir: item e quantidade certos?", "Embalar: proteger e etiquetar.", "Documentar: nota fiscal e romaneio.", "Carregar: lacrar e liberar."] },
+      { tipo: "destaque", texto: "Regra de ouro: erro que sai pela porta vira reclamação, devolução e custo." },
+      {
+        tipo: "texto",
+        titulo: "Separação",
+        paragrafos: [
+          "A lista de separação diz onde ir (endereço), o que pegar (SKU, o “RG” do produto) e quanto. Ela vem na ordem do caminho, para o separador não andar à toa.",
+          "Onda é um grupo de pedidos separados juntos, para ganhar tempo.",
+        ],
+      },
+      {
+        tipo: "texto",
+        titulo: "Embalar, carregar e acompanhar",
+        paragrafos: [
+          "Caixa do tamanho certo, proteção dentro, pesar e fechar bem. A etiqueta de envio identifica o pacote na rua: remetente, destinatário, código de rastreio, pedido e peso.",
+          "Carrega-se na ordem das entregas (o que entrega por último entra primeiro), contando os volumes com o romaneio. O lacre é um selo numerado que fecha o baú e fica anotado no romaneio.",
+          "Depois da saída, cada leitura de código de barras vira um status no rastreamento: aprovado, em separação, enviado, em trânsito, saiu para entrega, entregue.",
+        ],
+      },
+      {
+        tipo: "conta",
+        titulo: "Dá tempo antes do corte?",
+        passos: ["1.200 pedidos ÷ 150 pedidos por hora = 8 horas", "Início às 8h + 8 horas = 16h", "Corte às 16h: termina exatamente no corte, sem folga", "Com 1 hora de almoço: 16h + 1 h = 17h"],
+        conclusao: "Com o almoço, perde o corte. Saídas: começar mais cedo, reforçar a equipe ou priorizar os pedidos com prazo mais curto.",
+      },
+    ],
+    pontosChave: ["Seis etapas: pedido, separar, conferir, embalar, documentar, carregar.", "Lista de separação na ordem do caminho; ondas agrupam pedidos.", "Horas de separação = pedidos ÷ ritmo da equipe; compare o término com o corte."],
+    calculadoras: ["separacao-e-corte"],
+    indicadores: ["otd", "produtividade-de-separacao"],
+  },
+  {
+    id: "documentos",
+    titulo: "Os documentos do recebimento e da expedição",
+    area: "documentos",
+    material: "M1",
+    minutos: 10,
+    resumo: "Pedido de compra, nota fiscal (DANFE), ficha de conferência, lista de separação, etiqueta de envio e romaneio.",
+    blocos: [
+      {
+        tipo: "tabela",
+        titulo: "Para que serve cada documento",
+        colunas: ["Documento", "Porta", "Para que serve"],
+        linhas: [
+          ["Pedido de compra", "Entrada", "O que a empresa pediu ao fornecedor"],
+          ["Nota fiscal (DANFE)", "Entrada e saída", "O que foi vendido e cobrado"],
+          ["Ficha de conferência", "Entrada", "O que chegou de verdade"],
+          ["Lista de separação", "Saída", "Onde pegar cada item"],
+          ["Etiqueta de envio", "Saída", "Identifica o pacote na rua"],
+          ["Romaneio", "Saída", "Tudo o que vai no caminhão"],
+        ],
+      },
+      {
+        tipo: "texto",
+        titulo: "A nota fiscal",
+        paragrafos: [
+          "A nota fiscal é o documento oficial da venda. Ela é eletrônica (NF-e), e o papel que acompanha a carga se chama DANFE.",
+          "Blocos principais: emitente (quem vendeu e mandou), destinatário (confira se é a sua empresa), chave de acesso (44 números para consultar a nota), produtos (o que foi cobrado) e transporte (volumes, peso e o número do pedido).",
+        ],
+      },
+      { tipo: "destaque", texto: "O número do pedido citado na nota é o que liga os dois documentos." },
+    ],
+    pontosChave: ["Cada porta tem seus documentos.", "DANFE é a versão impressa da NF-e; a chave de acesso tem 44 números.", "O romaneio lista tudo o que vai no caminhão."],
+  },
+  // ---------------------------------------------------------------- M2
+  {
+    id: "estados-e-risco",
+    titulo: "Sólidos, líquidos, gases e inflamáveis",
+    area: "materiais",
+    material: "M2",
+    minutos: 15,
+    resumo: "Estado físico e risco decidem como receber, onde guardar e como expedir.",
+    blocos: [
+      {
+        tipo: "tabela",
+        titulo: "Quatro grupos",
+        colunas: ["Grupo", "Característica", "Exemplos"],
+        linhas: [
+          ["Sólido", "Tem forma própria", "Tubo de aço, caixa de celular"],
+          ["Líquido", "Toma a forma do recipiente", "Diesel, shampoo"],
+          ["Gasoso", "Ocupa todo o espaço; vem sob pressão", "Oxigênio, aerossol"],
+          ["Inflamável", "Pega fogo com facilidade", "Diesel, perfume, acetileno"],
+        ],
+        nota: "Sólido, líquido e gás são o estado do material. Inflamável é um risco. O diesel é líquido e inflamável.",
+      },
+      {
+        tipo: "lista",
+        titulo: "Cuidados por grupo",
+        itens: [
+          "Sólidos: riscos de peso, quebra, umidade e carga que rola. Tubos amarrados em feixe e calçados; cimento seco, sobre palete. Fone de ouvido parece inofensivo, mas tem bateria de lítio (produto perigoso, classe 9).",
+          "Líquidos: riscos de vazamento e muito peso. Vêm em garrafa, galão, tambor (200 L) ou IBC (1.000 L). Tambores sempre em pé, sobre bacia de contenção; shampoo e perfume com tampa bem fechada e em saco plástico antes da caixa.",
+          "Gases: cilindro sempre em pé e preso com corrente, com capacete na válvula, longe de calor e de óleo. Oxigênio e acetileno guardados separados, em local ventilado. Aerossol longe do sol e do calor.",
+          "Inflamáveis: proibido cigarro, celular em área classificada e solda por perto. Área ventilada, com extintor e aterramento. O fogo precisa de três coisas: combustível, ar e calor.",
+        ],
+      },
+      {
+        tipo: "texto",
+        titulo: "Densidade",
+        paragrafos: ["Densidade é quanto pesa cada litro. Para o diesel, a faixa informada nos materiais é de 815 a 850 kg/m³ a 20 °C, ou seja, cada litro pesa entre 0,815 e 0,85 kg."],
+      },
+      {
+        tipo: "tabela",
+        titulo: "Palete, tambor e IBC (pesos de referência, variam conforme o fabricante)",
+        colunas: ["Item", "Descrição", "Vazio"],
+        linhas: [
+          ["Palete padrão brasileiro", "1,00 × 1,20 m, de madeira", "cerca de 27 kg"],
+          ["Tambor de 200 L", "Aço ou plástico, para óleo, diesel e químicos", "cerca de 22 kg (aço)"],
+          ["IBC de 1.000 L", "Tanque plástico em grade de aço, válvula embaixo", "—"],
+        ],
+      },
+    ],
+    pontosChave: ["Estado físico e risco são coisas diferentes.", "Líquido pesa muito: some embalagem e palete.", "Cilindros em pé, presos, com capacete e longe de óleo."],
+  },
+  {
+    id: "produtos-perigosos",
+    titulo: "Produtos perigosos: classes, rótulo e ficha de segurança",
+    area: "materiais",
+    material: "M2",
+    minutos: 12,
+    resumo: "As 9 classes de risco da ONU, onde achar a informação e quem não pode ficar junto.",
+    blocos: [
+      {
+        tipo: "tabela",
+        titulo: "As 9 classes da ONU",
+        colunas: ["Classe", "O que é"],
+        linhas: [
+          ["1", "Explosivos"],
+          ["2", "Gases (ex.: oxigênio, aerossol)"],
+          ["3", "Líquidos inflamáveis (ex.: diesel, perfume)"],
+          ["4", "Sólidos inflamáveis"],
+          ["5", "Oxidantes e peróxidos"],
+          ["6", "Tóxicos e infectantes"],
+          ["7", "Radioativos"],
+          ["8", "Corrosivos"],
+          ["9", "Diversos (ex.: bateria de lítio)"],
+        ],
+        nota: "Número ONU: código de 4 dígitos que identifica o produto (ex.: diesel = ONU 1202). Rótulo de risco: o losango na embalagem e no caminhão, com o número da classe.",
+      },
+      {
+        tipo: "lista",
+        titulo: "Onde achar a informação",
+        itens: ["Rótulo: losango com a classe de risco, na embalagem e no caminhão.", "Documento do transporte: número ONU, nome e classe.", "FDS (ficha com dados de segurança, antes chamada FISPQ): a “bula” do produto; a seção 9 traz as propriedades físicas, como a densidade."],
+      },
+      { tipo: "destaque", texto: "Na dúvida, não recebe: chame o líder." },
+      {
+        tipo: "tabela",
+        titulo: "Quem não pode ficar junto",
+        colunas: ["Produto", "Longe de…", "Por quê"],
+        linhas: [
+          ["Cilindro de oxigênio", "Óleo, graxa, inflamáveis", "O oxigênio faz o fogo crescer"],
+          ["Cilindro de acetileno", "Oxigênio, calor, faísca", "Gás muito inflamável"],
+          ["Diesel e tintas", "Solda, sol, cigarro", "Líquidos inflamáveis"],
+          ["Aerossol", "Sol e calor", "A pressão sobe e pode estourar"],
+          ["Alimentos", "Químicos e combustíveis", "Contaminação"],
+        ],
+        nota: "Cada grupo de risco tem seu lugar. A FDS diz como armazenar.",
+      },
+    ],
+    pontosChave: ["9 classes de risco; número ONU de 4 dígitos.", "Rótulo, documento do transporte e FDS trazem a informação.", "Oxigênio longe de óleo e graxa; acetileno longe do oxigênio."],
+  },
+  {
+    id: "peso-e-posicao",
+    titulo: "Peso de líquidos e limite da posição do porta-palete",
+    area: "materiais",
+    material: "M2",
+    minutos: 10,
+    resumo: "Como calcular o peso de um palete de tambores e saber se ele cabe na posição.",
+    blocos: [
+      {
+        tipo: "conta",
+        titulo: "O palete de tambores cabe? (posição de no máximo 700 kg)",
+        passos: ["Diesel em 1 tambor: 200 L × 0,85 kg/L = 170 kg", "Somar o tambor vazio (15 kg): 170 + 15 = 185 kg", "4 tambores + palete (25 kg): 4 × 185 = 740 → 740 + 25 = 765 kg", "765 kg > 700 kg → não cabe", "Com 3 tambores: 3 × 185 = 555 → 555 + 25 = 580 kg → cabe"],
+        conclusao: "Líquido pesa muito. Sempre some a embalagem e o palete.",
+      },
+      { tipo: "destaque", texto: "Erro comum: esquecer o tambor vazio e o palete. A conta dá 680 kg e parece que cabe." },
+    ],
+    pontosChave: ["Peso = volume × densidade + embalagem.", "Palete montado = quantidade × peso unitário + palete.", "Compare com o limite da posição antes de guardar."],
+    calculadoras: ["carga-por-posicao"],
+    indicadores: ["ocupacao-de-armazenagem"],
+  },
+  // ---------------------------------------------------------------- M3
+  {
+    id: "manual-automatico",
+    titulo: "Recebimento manual × automático",
+    area: "recebimento",
+    material: "M3",
+    minutos: 15,
+    resumo: "Quem confere, onde registra, quando usar cada modo, as tecnologias e a conta do tempo.",
+    blocos: [
+      {
+        tipo: "texto",
+        paragrafos: [
+          "Recebimento manual: a pessoa conta, confere e anota; depois digita no sistema. Usado com pouco volume, itens grandes e carga perigosa ou especial, em que cada item é olhado de perto.",
+          "Recebimento automático: leitores e máquinas registram a carga direto no sistema, que compara sozinho e avisa na hora se algo não bate. Usado com muito volume e itens padronizados com código de barras. Etiqueta ilegível vira exceção manual.",
+        ],
+      },
+      {
+        tipo: "tabela",
+        titulo: "Comparação",
+        colunas: ["", "Manual", "Automático"],
+        linhas: [
+          ["Quem confere", "A pessoa, no olho", "O leitor e o sistema"],
+          ["Onde registra", "Papel, depois digita", "Direto no sistema"],
+          ["Velocidade", "Lenta", "Rápida"],
+          ["Erro mais comum", "Contagem e digitação", "Etiqueta ilegível"],
+          ["Custo", "Baixo", "Alto (equipamento)"],
+          ["Melhor para", "Pouco volume, carga especial", "Muito volume, caixa padrão"],
+        ],
+        nota: "Na prática, muitas empresas usam os dois, cada um onde funciona melhor.",
+      },
+      { tipo: "lista", titulo: "Tecnologias do recebimento automático", itens: ["Coletor: lê o código de barras com um aparelho de mão.", "Chave da NF-e: lê os 44 números e puxa os itens da nota.", "Esteira: lê cada caixa e confere o peso na balança.", "RFID: etiqueta com chip lida por rádio ao passar pela porta."] },
+      { tipo: "destaque", texto: "A máquina conta, mas não vê caixa amassada nem vazamento. A inspeção visual continua com a pessoa." },
+      {
+        tipo: "conta",
+        titulo: "Quanto tempo leva? (600 caixas)",
+        passos: ["Manual: 600 × 30 s = 18.000 s", "18.000 ÷ 60 = 300 min → 300 ÷ 60 = 5 h", "Esteira: 600 × 4 s = 2.400 s → 2.400 ÷ 60 = 40 min", "Diferença: 300 − 40 = 260 min = 4 h 20 min"],
+        conclusao: "Para 12 cilindros, o manual leva 12 × 30 s = 6 min: não compensa comprar uma esteira.",
+      },
+    ],
+    pontosChave: ["Manual para pouco volume e carga especial; automático para muito volume padronizado.", "A máquina não vê avaria: inspeção visual continua.", "Converta segundos em minutos e minutos em horas (÷ 60 duas vezes)."],
+    calculadoras: ["tempo-de-recebimento", "conferencia-por-peso"],
+  },
+  {
+    id: "documentos-fornecedor",
+    titulo: "Lendo os documentos do fornecedor",
+    area: "documentos",
+    material: "M3",
+    minutos: 12,
+    resumo: "A expedição do fornecedor é o nosso recebimento: como comparar nosso pedido, o pedido de venda e a nota.",
+    blocos: [
+      {
+        tipo: "tabela",
+        titulo: "O mesmo fato, dos dois lados",
+        colunas: ["O documento", "Para o fornecedor", "Para nós"],
+        linhas: [
+          ["A compra combinada", "Pedido de venda", "Pedido de compra"],
+          ["A nota fiscal", "Nota de saída (expedição)", "Nota de entrada (recebimento)"],
+          ["Quem é o emitente", "Ele mesmo", "O fornecedor"],
+        ],
+        nota: "Procure o número do nosso pedido nos documentos do fornecedor: na nota, ele aparece em dados adicionais.",
+      },
+      {
+        tipo: "tabela",
+        titulo: "Conferindo os três documentos (exemplo dos materiais)",
+        colunas: ["Item", "Nosso pedido", "Pedido de venda", "Nota fiscal", "Resultado"],
+        linhas: [
+          ["Caixa de luvas", "30", "30", "30", "OK"],
+          ["Filtro hidráulico", "40", "40", "36", "Faltam 4"],
+        ],
+        nota: "Receber os 36 que vieram, registrar a divergência e avisar compras. O pedido fica com saldo em aberto de 4 filtros até a próxima entrega.",
+      },
+    ],
+    pontosChave: ["O emitente da nota de compra é o fornecedor.", "Compare sempre os três documentos.", "Faturou menos: recebe o que veio, registra e avisa compras."],
+  },
+  {
+    id: "seguranca-doca",
+    titulo: "Segurança na doca",
+    area: "seguranca",
+    material: "M3",
+    minutos: 10,
+    resumo: "Movimentação manual de cargas, equipamentos, EPI e cuidados com cilindros e esteiras.",
+    blocos: [
+      {
+        tipo: "lista",
+        titulo: "Movimentação manual",
+        itens: ["Carga perto do corpo, joelhos dobrados.", "Não girar o tronco com peso na mão.", "Pesado ou longe: use carrinho. Na dúvida, peça ajuda."],
+      },
+      {
+        tipo: "tabela",
+        titulo: "O que dizem as normas citadas nos materiais",
+        colunas: ["Norma", "Regra"],
+        linhas: [
+          ["CLT, art. 198", "60 kg é o peso máximo que um empregado adulto pode remover sozinho; para menores de 18 anos, bem menos."],
+          ["NR-17 (ergonomia)", "Não fixa um número: proíbe transporte manual que comprometa a saúde e exige orientação sobre como levantar e carregar."],
+          ["NR-11", "Transporte manual de sacos limitado a 60 metros; acima disso, carrinho ou equipamento."],
+        ],
+      },
+      {
+        tipo: "lista",
+        titulo: "Equipamentos na doca",
+        itens: [
+          "Empilhadeira: só operador treinado, com cartão de nome e foto; respeitar a capacidade; pedestre longe da rota.",
+          "EPI: capacete, bota, luva e colete. Caminhão parado, com calço na roda. Ninguém embaixo de carga suspensa.",
+          "Cilindro: em carrinho próprio, em pé; nunca rolar nem pegar pela válvula.",
+          "Esteira: botão de emergência à vista; mão fora da esteira em movimento.",
+        ],
+      },
+    ],
+    pontosChave: ["Carga perto do corpo; carrinho quando pesar.", "Empilhadeira só com operador habilitado.", "Cilindro nunca rola; esteira tem botão de emergência."],
+  },
+];
+
+export const GLOSSARIO: Termo[] = [
+  { termo: "Avaria", definicao: "Dano na mercadoria ou na embalagem.", material: "M1" },
+  { termo: "Bacia de contenção", definicao: "Bandeja que segura o que vazar de tambores e outros recipientes.", material: "M2" },
+  { termo: "CD (centro de distribuição)", definicao: "Grande armazém que recebe e despacha mercadorias.", material: "M1" },
+  { termo: "Chave de acesso", definicao: "Os 44 números da NF-e, usados para consultar a nota; o leitor lê a chave e o sistema puxa os itens.", material: "M3" },
+  { termo: "Coletor de dados", definicao: "Aparelho de mão que lê código de barras e registra no sistema.", material: "M1" },
+  { termo: "Conferência cega", definicao: "Contagem feita sem ver a quantidade da nota, para não ser influenciado.", material: "M1" },
+  { termo: "Corte (cut-off)", definicao: "Horário limite para o pedido sair no caminhão do dia.", material: "M1" },
+  { termo: "DANFE", definicao: "Documento impresso que acompanha a carga e representa a nota fiscal eletrônica.", material: "M1" },
+  { termo: "Densidade", definicao: "Quanto pesa cada litro de um produto.", material: "M2" },
+  { termo: "Doca", definicao: "Plataforma onde o caminhão encosta para carregar ou descarregar.", material: "M1" },
+  { termo: "Endereço", definicao: "Local de guarda: rua (corredor), prédio (coluna), nível (andar) e posição (lugar no andar).", material: "M1" },
+  { termo: "EPI", definicao: "Equipamento de proteção individual: capacete, bota, luva, colete.", material: "M1" },
+  { termo: "FDS", definicao: "Ficha com dados de segurança do produto (antes FISPQ): a “bula” que diz riscos e como armazenar.", material: "M2" },
+  { termo: "Fulfillment", definicao: "Modelo em que o marketplace guarda, separa e envia os produtos pelo vendedor.", material: "M1" },
+  { termo: "IBC", definicao: "Contentor intermediário para granéis: tanque de cerca de 1.000 L em grade de aço.", material: "M2" },
+  { termo: "Janela do barco", definicao: "Hora de saída do barco de apoio, que não espera ninguém.", material: "M1" },
+  { termo: "Lacre", definicao: "Selo numerado que fecha o baú; o número vai no romaneio.", material: "M1" },
+  { termo: "LPN", definicao: "Etiqueta que identifica o palete: a “placa” do palete.", material: "M1" },
+  { termo: "Número ONU", definicao: "Código de 4 dígitos que identifica um produto perigoso (ex.: diesel = 1202).", material: "M2" },
+  { termo: "Offshore", definicao: "O que fica no mar, longe da costa, como as plataformas de petróleo.", material: "M1" },
+  { termo: "Onda", definicao: "Grupo de pedidos separados juntos para ganhar tempo.", material: "M1" },
+  { termo: "Picking (separação)", definicao: "Ir ao estoque pegar os itens do pedido.", material: "M1" },
+  { termo: "RFID", definicao: "Etiqueta com chip lida por rádio, sem precisar apontar o leitor.", material: "M3" },
+  { termo: "Romaneio", definicao: "Lista de tudo o que vai no caminhão: pedidos, notas, volumes e peso.", material: "M1" },
+  { termo: "SKU", definicao: "Código que identifica cada produto: o “RG” do item.", material: "M1" },
+  { termo: "WMS", definicao: "Sistema de gestão do armazém: registra entradas, endereços e saídas.", material: "M1" },
+];
+
+export function licaoPorId(id: string) {
+  return LICOES.find((l) => l.id === id);
+}
