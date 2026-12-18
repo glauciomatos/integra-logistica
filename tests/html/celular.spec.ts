@@ -48,3 +48,16 @@ test("celular: gestão e relatórios sem rolagem lateral", async ({ page }) => {
   }
   expect(erros).toEqual([]);
 });
+
+test("celular: fase 2 (transportes, distribuição, planejamento e ferramentas) sem rolagem lateral", async ({ page }) => {
+  const { erros } = await abrir(page, "#/gestao/estoques");
+  await page.getByRole("button", { name: "Carregar demonstração" }).click();
+  await expect(page.locator(".faixa-demo")).toBeVisible();
+  const entrega = await page.evaluate(() => JSON.parse(localStorage.getItem("integra-logistica:gestao:v1")!).entregas[0].id as string);
+  for (const h of ["#/gestao/transportes", `#/gestao/transportes/${entrega}`, "#/gestao/transportes/nova", "#/gestao/transportes/custos", "#/gestao/transportes/veiculos", "#/gestao/distribuicao", "#/gestao/distribuicao/devolucoes", "#/gestao/planejamento", "#/gestao/planejamento/capacidade", "#/gestao/planejamento/acoes", "#/ferramentas/gestao", "#/ferramentas/gestao/abc", "#/ferramentas/gestao/gut", "#/ferramentas/gestao/ishikawa", "#/ferramentas/gestao/pdca", "#/ferramentas/gestao/swot"]) {
+    await page.goto(page.url().split("#")[0] + h);
+    await expect(page.locator("h1")).not.toBeEmpty();
+    await semRolagemLateral(page);
+  }
+  expect(erros).toEqual([]);
+});

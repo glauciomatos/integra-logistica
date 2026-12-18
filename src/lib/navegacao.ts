@@ -47,8 +47,8 @@ export const MENU: SecaoMenu[] = [
       { chave: "expedicao", titulo: "Expedição", href: "/gestao/expedicao", icone: "PackageOpen", descricao: "Pedidos, lista de separação, conferência, romaneio e lacre.", permissao: "gestao:ler", disponibilidade: etapa(5) },
       { chave: "transportes", titulo: "Transportes", href: "/gestao/transportes", icone: "Truck", descricao: "Veículos, transportadoras, entregas, custos e ocorrências.", permissao: "gestao:ler", disponibilidade: etapa(8, "Fase 2") },
       { chave: "compras", titulo: "Compras", href: "/gestao/compras", icone: "ShoppingCart", descricao: "Fornecedores e pedidos de compra ligados ao recebimento.", permissao: "gestao:ler", disponibilidade: etapa(5) },
-      { chave: "distribuicao", titulo: "Distribuição", href: "/gestao/distribuicao", icone: "Route", descricao: "Pedidos, entregas, devoluções e ocorrências.", permissao: "gestao:ler", disponibilidade: etapa(8, "Fase 2") },
-      { chave: "planejamento", titulo: "Planejamento operacional", href: "/gestao/planejamento", icone: "CalendarRange", descricao: "Metas, recursos, gargalos e não conformidades.", permissao: "gestao:ler", disponibilidade: etapa(8, "Fase 2") },
+      { chave: "distribuicao", titulo: "Distribuição", href: "/gestao/distribuicao", icone: "Route", descricao: "Pedidos de ponta a ponta, entregas, devoluções e ocorrências.", permissao: "gestao:ler", disponibilidade: etapa(8, "Fase 2") },
+      { chave: "planejamento", titulo: "Planejamento operacional", href: "/gestao/planejamento", icone: "CalendarRange", descricao: "Metas dos indicadores, carga × capacidade (gargalos) e plano de ação 5W2H.", permissao: "gestao:ler", disponibilidade: etapa(8, "Fase 2") },
     ],
   },
   {
@@ -58,7 +58,7 @@ export const MENU: SecaoMenu[] = [
     itens: [
       { chave: "calculadoras", titulo: "Calculadoras", href: "/ferramentas/calculadoras", icone: "Calculator", descricao: "Calculadoras logísticas com fórmula, premissas, exemplo e fonte.", permissao: "ferramentas:usar", disponibilidade: etapa(2) },
       { chave: "indicadores", titulo: "Indicadores", href: "/ferramentas/indicadores", icone: "Gauge", descricao: "Biblioteca de KPIs: definição, fórmula, interpretação e ações.", permissao: "ferramentas:usar", disponibilidade: etapa(3) },
-      { chave: "ferramentas-gestao", titulo: "Ferramentas de gestão", href: "/ferramentas/gestao", icone: "Workflow", descricao: "Curva ABC, Ishikawa, 5W2H, PDCA, SWOT e matriz de priorização.", permissao: "ferramentas:usar", disponibilidade: etapa(8, "Fase 2") },
+      { chave: "ferramentas-gestao", titulo: "Ferramentas de gestão", href: "/ferramentas/gestao", icone: "Workflow", descricao: "Curva ABC, matriz GUT, Ishikawa, 5W2H, PDCA e SWOT.", permissao: "ferramentas:usar", disponibilidade: etapa(8, "Fase 2") },
       { chave: "checklists", titulo: "Checklists", href: "/ferramentas/checklists", icone: "ListChecks", descricao: "Recebimento, descarga, cilindros, expedição e movimentação.", permissao: "ferramentas:usar", disponibilidade: etapa(5) },
       { chave: "modelos", titulo: "Modelos de documentos", href: "/ferramentas/modelos", icone: "FileText", descricao: "Ficha de conferência, inventário, ocorrências e plano de ação.", permissao: "ferramentas:usar", disponibilidade: etapa(5) },
     ],

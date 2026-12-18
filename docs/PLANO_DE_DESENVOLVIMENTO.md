@@ -21,4 +21,4 @@ https://claude.ai/artifact/RAQWLJbtpW54ost1Ck2Md7
 | 6. Relatórios e integração | Relatórios, exportação PDF/planilha, atalhos "Aplicar na prática" | Fluxo do gestor; revisão de segurança |
 | 7. Publicação | PWA offline nas ferramentas, instalação, hospedagem, backup | Homologação no ar; produção só com autorização |
 
-Fase 2: transportes, distribuição, compras completo, planejamento, ferramentas de gestão (ABC, Ishikawa, 5W2H, PDCA, SWOT), laboratório, segregação, leitura por câmera, assistente de IA.
+Fase 2: transportes, distribuição, planejamento e ferramentas de gestão (ABC, GUT, Ishikawa, 5W2H, PDCA, SWOT) **concluídos no app HTML em 18/12/2026**. Restam: laboratório ampliado, segregação, leitura por câmera, aviso de envio e assistente de IA.

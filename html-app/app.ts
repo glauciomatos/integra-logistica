@@ -213,7 +213,7 @@ function permitido(item: ItemMenu) {
   return lista.some((p) => permissoes().includes(p));
 }
 /** O que já funciona nesta versão HTML (sem servidor). */
-const DISPONIVEL_HTML = new Set(["dashboard", "visao-geral", "atividades", "calculadoras", "indicadores", "perfis", "configuracoes-empresa", "biblioteca", "trilhas", "exercicios", "avaliacoes", "estudos-de-caso", "laboratorio", "estoques", "armazenagem", "recebimento", "expedicao", "compras", "checklists", "modelos", "rel-operacionais", "rel-gerenciais", "rel-indicadores", "exportacoes"]);
+const DISPONIVEL_HTML = new Set(["dashboard", "visao-geral", "atividades", "calculadoras", "indicadores", "perfis", "configuracoes-empresa", "biblioteca", "trilhas", "exercicios", "avaliacoes", "estudos-de-caso", "laboratorio", "estoques", "armazenagem", "recebimento", "expedicao", "compras", "transportes", "distribuicao", "planejamento", "ferramentas-gestao", "checklists", "modelos", "rel-operacionais", "rel-gerenciais", "rel-indicadores", "exportacoes"]);
 const REQUER_SERVIDOR = new Set(["usuarios", "conteudos"]);
 function situacao(item: ItemMenu): { tipo: "ok" } | { tipo: "servidor" } | { tipo: "em-breve"; texto: string } {
   if (DISPONIVEL_HTML.has(item.chave)) return { tipo: "ok" };
@@ -231,6 +231,7 @@ const AVISOS = [
   { id: "etapa2", titulo: "Calculadoras disponíveis", texto: "As 16 calculadoras da etapa 2 já podem ser usadas, com fórmula, exemplo e conferência dos cálculos.", link: "#/ferramentas/calculadoras", icone: "Calculator" },
   { id: "backup", titulo: "Seus dados ficam neste aparelho", texto: "O histórico e os favoritos ficam salvos só neste navegador. Faça um backup em Configurações.", link: "#/configuracoes", icone: "Save" },
   { id: "gestao-etapa5", titulo: "Gestão logística disponível", texto: "Estoques, armazenagem, compras, recebimento com conferência cega, expedição até o romaneio, inventário, checklists e relatórios. Há uma demonstração com dados fictícios.", link: "#/gestao/estoques", icone: "Warehouse" },
+  { id: "fase2", titulo: "Fase 2 disponível", texto: "Transportes com confirmação de entrega, distribuição e devoluções, planejamento com metas, gargalos e plano de ação 5W2H, e ferramentas de gestão (ABC, GUT, Ishikawa, PDCA, SWOT).", link: "#/gestao/transportes", icone: "Truck" },
   { id: "kpis-etapa3", titulo: "Biblioteca de indicadores disponível", texto: "10 indicadores com definição, fórmula, interpretação, ações corretivas e cálculo na própria ficha.", link: "#/ferramentas/indicadores", icone: "Gauge" },
 ];
 const naoLidas = () => AVISOS.filter((a) => !estado.lidas.includes(a.id)).length;
@@ -763,6 +764,10 @@ function render() {
       case "recebimento":
       case "expedicao":
       case "compras":
+      case "transportes":
+      case "distribuicao":
+      case "planejamento":
+      case "ferramentas-gestao":
       case "checklists":
       case "modelos":
       case "rel-operacionais":

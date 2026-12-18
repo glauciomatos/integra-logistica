@@ -22,19 +22,19 @@ import type {
 
 // ---------------------------------------------------------------- utilidades
 export const arred = (n: number) => Math.round(n * 1000) / 1000;
-const limpo = (s: unknown, max = 120) => (typeof s === "string" ? s.replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, max) : "");
-const falha = (erro: string, campos?: Record<string, string>): Resultado => ({ ok: false, erro, campos });
-const SEM_PERMISSAO = "Seu perfil não pode registrar operações.";
-const SEM_APROVACAO = "Esta operação precisa da aprovação de um gestor (permissão de aprovar).";
+export const limpo = (s: unknown, max = 120) => (typeof s === "string" ? s.replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, max) : "");
+export const falha = (erro: string, campos?: Record<string, string>): Resultado => ({ ok: false, erro, campos });
+export const SEM_PERMISSAO = "Seu perfil não pode registrar operações.";
+export const SEM_APROVACAO = "Esta operação precisa da aprovação de um gestor (permissão de aprovar).";
 
-function proximoNumero(base: Base, serie: string, prefixo: string) {
+export function proximoNumero(base: Base, serie: string, prefixo: string) {
   const n = (base.seq[serie] ?? 0) + 1;
   return { seq: { ...base.seq, [serie]: n }, numero: `${prefixo}-${String(n).padStart(4, "0")}`, n };
 }
-function auditar(base: Base, ctx: Contexto, acao: string, detalhe: string): Base {
+export function auditar(base: Base, ctx: Contexto, acao: string, detalhe: string): Base {
   return { ...base, auditoria: [{ data: ctx.agora, usuario: ctx.usuario, acao, detalhe: detalhe.slice(0, 300) }, ...base.auditoria].slice(0, 2000) };
 }
-function quantidadeValida(q: unknown) {
+export function quantidadeValida(q: unknown) {
   return typeof q === "number" && Number.isFinite(q) && q > 0 && q < 1e9;
 }
 export function produtoPorId(base: Base, id: Id) {
@@ -302,7 +302,7 @@ export function resolverOcorrencia(base: Base, ctx: Contexto, id: Id, resolucao:
 }
 
 // ---------------------------------------------------------------- compras
-function itensValidos(base: Base, itens: ItemQtd[]) {
+export function itensValidos(base: Base, itens: ItemQtd[]) {
   if (!itens.length) return "Inclua pelo menos um item.";
   const vistos = new Set<string>();
   for (const i of itens) {
@@ -536,7 +536,7 @@ export function cancelarPedidoSaida(base: Base, ctx: Contexto, pedidoId: Id): Re
   return { ok: true, base: auditar({ ...base, pedidosSaida: base.pedidosSaida.map((x) => (x.id === pedidoId ? { ...x, situacao: "cancelado" } : x)) }, ctx, "pedido.cancelar", p.numero) };
 }
 
-const PLACA = /^[A-Z]{3}-?\d[A-Z0-9]\d{2}$/;
+export const PLACA = /^[A-Z]{3}-?\d[A-Z0-9]\d{2}$/;
 /** Romaneio: fecha a carga, dá saída no estoque e registra se saiu dentro do prazo. */
 export function emitirRomaneio(base: Base, ctx: Contexto, d: { pedidoIds: Id[]; transportadora: string; placa: string; motorista: string; lacre?: string }): Resultado {
   if (!ctx.podeRegistrar) return falha(SEM_PERMISSAO);

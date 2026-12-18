@@ -40,6 +40,8 @@ import {
   removerProduto,
   resolverOcorrencia,
   resumoDoPeriodo,
+  resumoTransportes,
+  taxaDevolucao,
   salvarCategoria,
   salvarEndereco,
   salvarFornecedor,
@@ -50,6 +52,8 @@ import {
   sanearBase,
   separarPedido,
   serieMensal,
+  tabelaDevolucoes,
+  tabelaEntregas,
   tabelaExpedicoes,
   tabelaMovimentos,
   tabelaOcorrencias,
@@ -64,6 +68,8 @@ import {
   type TipoMovimento,
   type TipoOcorrencia,
 } from "@/lib/gestao";
+
+import { criarFase2 } from "./gestao-fase2";
 
 export type Nucleo = {
   esc: (s: unknown) => string;
@@ -173,12 +179,13 @@ export function criarGestao(n: Nucleo) {
     const aguard = base.recebimentos.filter((r) => r.situacao !== "concluido").length;
     const abertos = base.pedidosSaida.filter((p) => p.situacao === "aberto" || p.situacao === "separado" || p.situacao === "conferido").length;
     const oc = base.ocorrencias.filter((o) => o.situacao === "aberta").length;
+    const f2 = fase2.pendencias();
     if (vazioBase()) return { vazio: true, html: n.vazio("Warehouse", 'Sem dados de gestão ainda. <a href="#/gestao/estoques">Começar</a>.'), alertas: 0 };
     const item = (href: string, icone: string, rot: string, v: number, tom: string) => `<li>${ic(icone)}<a href="#${href}" style="flex:1">${rot}</a><span class="selo ${v ? tom : ""}">${v}</span></li>`;
     return {
       vazio: false,
       alertas: alertas.length,
-      html: `${base.demo ? `<p class="pequeno"><span class="selo atencao">Demonstração</span></p>` : ""}<ul class="lista">${item("/gestao/estoques", "TriangleAlert", "Itens no estoque mínimo ou abaixo", alertas.length, "critico")}${item("/gestao/recebimento", "PackageCheck", "Recebimentos em andamento", aguard, "atencao")}${item("/gestao/expedicao", "PackageOpen", "Pedidos a expedir", abertos, "destaque")}${item("/gestao/recebimento/ocorrencias", "CircleAlert", "Ocorrências abertas", oc, "atencao")}</ul>`,
+      html: `${base.demo ? `<p class="pequeno"><span class="selo atencao">Demonstração</span></p>` : ""}<ul class="lista">${item("/gestao/estoques", "TriangleAlert", "Itens no estoque mínimo ou abaixo", alertas.length, "critico")}${item("/gestao/recebimento", "PackageCheck", "Recebimentos em andamento", aguard, "atencao")}${item("/gestao/expedicao", "PackageOpen", "Pedidos a expedir", abertos, "destaque")}${item("/gestao/recebimento/ocorrencias", "CircleAlert", "Ocorrências abertas", oc, "atencao")}${f2.emTransito ? item("/gestao/transportes", "Truck", f2.entregasAtrasadas ? `Entregas em trânsito (${f2.entregasAtrasadas} atrasada${f2.entregasAtrasadas > 1 ? "s" : ""})` : "Entregas em trânsito", f2.emTransito, f2.entregasAtrasadas ? "critico" : "destaque") : ""}${f2.acoesAtrasadas ? item("/gestao/planejamento/acoes", "ListTodo", "Ações do plano atrasadas", f2.acoesAtrasadas, "critico") : ""}${f2.gargalos ? item("/gestao/planejamento/capacidade", "TriangleAlert", "Dias com gargalo previsto (7 dias)", f2.gargalos, "critico") : ""}</ul>`,
     };
   }
 
@@ -525,7 +532,7 @@ export function criarGestao(n: Nucleo) {
     };
   }
 
-  const TIPOS_OCO: Record<TipoOcorrencia, string> = { avaria: "Avaria", falta: "Falta", sobra: "Sobra", "divergencia-documental": "Divergência de documento", ruptura: "Ruptura", atraso: "Atraso", outro: "Outro" };
+  const TIPOS_OCO: Record<TipoOcorrencia, string> = { avaria: "Avaria", falta: "Falta", sobra: "Sobra", "divergencia-documental": "Divergência de documento", ruptura: "Ruptura", atraso: "Atraso", extravio: "Extravio", recusa: "Recusa", devolucao: "Devolução", outro: "Outro" };
   function telaOcorrencias() {
     const podeReg = n.pode("gestao:registrar");
     const linhas = base.ocorrencias.map((o) => [
@@ -719,6 +726,8 @@ export function criarGestao(n: Nucleo) {
     recebimentos: { titulo: "Recebimentos", gerar: (p) => tabelaRecebimentos(base, p) },
     expedicoes: { titulo: "Expedições", gerar: (p) => tabelaExpedicoes(base, p) },
     ocorrencias: { titulo: "Ocorrências", gerar: (p) => tabelaOcorrencias(base, p) },
+    entregas: { titulo: "Entregas e custos", gerar: (p) => tabelaEntregas(base, p, new Date().toISOString()) },
+    devolucoes: { titulo: "Devoluções", gerar: (p) => tabelaDevolucoes(base, p) },
   };
   function tabelaTexto(t: Tabela) {
     return tabela(t.colunas, t.linhas.map((l) => l.map((c) => esc(c))), "Nada no período.");
@@ -743,6 +752,8 @@ export function criarGestao(n: Nucleo) {
   function paginaRelGerenciais(params: URLSearchParams) {
     const p = lerPeriodo(params);
     const r = resumoDoPeriodo(base, p);
+    const t = resumoTransportes(base, p, new Date().toISOString());
+    const dv = taxaDevolucao(base, p);
     const pct = (v?: number) => (v === undefined ? "—" : `${formatarNumero(v, 1)}%`);
     const giro = giroPorProduto(base, p);
     const linhasGiro = giro.map((g) => [esc(g.produto.codigo), esc(g.produto.descricao), num(g.inicial), num(g.final), num(g.saidas), g.giro === undefined ? "—" : formatarNumero(g.giro, 2), g.cobertura === undefined ? "sem saídas" : `${formatarNumero(g.cobertura, 1)} dias`]);
@@ -764,8 +775,14 @@ export function criarGestao(n: Nucleo) {
           ${cartaoKpi(`${ic("TriangleAlert")} Recebimentos com divergência`, `${r.recebimentosComDivergencia}/${r.recebimentosConcluidos}`, "concluídos no período", r.recebimentosComDivergencia ? "--atencao" : "--ok", "/relatorios/operacionais?r=recebimentos")}
           ${cartaoKpi(`${ic("CircleAlert")} Ocorrências`, String(r.ocorrenciasNoPeriodo), `${r.ocorrenciasAbertas} aberta(s) hoje · ${r.abaixoDoMinimo} item(ns) no mínimo`, r.ocorrenciasAbertas ? "--atencao" : "--ok", "/relatorios/operacionais?r=ocorrencias")}
         </section>
+        <section class="grade g4" style="margin-bottom:16px">
+          ${cartaoKpi(`${ic("Truck")} OTD de entrega`, pct(t.otd), `${t.noPrazo} de ${t.encerradas} entregas no prazo`, t.otd === undefined ? "--borda" : "--primaria", "/gestao/transportes/custos")}
+          ${cartaoKpi(`${ic("BadgeCheck")} OTIF`, pct(t.otif), `${t.perfeitas} no prazo e completas`, t.otif === undefined ? "--borda" : "--primaria", "/gestao/transportes/custos")}
+          ${cartaoKpi(`${ic("Wallet")} Custo de transporte`, t.saidas ? `R$ ${formatarNumero(t.custoTotal, 2)}` : "—", t.custoPorEntrega === undefined ? "sem entregas no período" : `R$ ${formatarNumero(t.custoPorEntrega, 2)} por entrega`, "--destaque", "/gestao/transportes/custos")}
+          ${cartaoKpi(`${ic("Undo2")} Taxa de devolução`, pct(dv.percentual), `${dv.devolvidos} de ${dv.entregues} pedidos entregues`, dv.devolvidos ? "--atencao" : "--ok", "/gestao/distribuicao/devolucoes")}
+        </section>
         <section class="cartao"><h2>${ic("RefreshCw")} Giro e cobertura por produto</h2>${tabela(["Código", "Produto", "Estoque inicial", "Estoque final", "Saídas", "Giro", "Cobertura"], linhasGiro, "Sem produtos.")}
-        <ul class="interpretacao suave pequeno"><li>Estoque inicial e final reconstruídos pelo histórico de movimentações (saldo no fim do dia anterior ao início e no fim do último dia).</li><li>Giro = saídas ÷ estoque médio; cobertura = estoque final ÷ saídas médias por dia (calculadoras <a href="#/ferramentas/calculadoras/giro-de-estoque">Giro</a> e <a href="#/ferramentas/calculadoras/cobertura-de-estoque">Cobertura</a>).</li><li>OTD aqui mede a saída da expedição até o prazo (corte/janela), não a entrega no cliente: a entrega depende do módulo de transportes (fase 2).</li></ul></section></article>`,
+        <ul class="interpretacao suave pequeno"><li>Estoque inicial e final reconstruídos pelo histórico de movimentações (saldo no fim do dia anterior ao início e no fim do último dia).</li><li>Giro = saídas ÷ estoque médio; cobertura = estoque final ÷ saídas médias por dia (calculadoras <a href="#/ferramentas/calculadoras/giro-de-estoque">Giro</a> e <a href="#/ferramentas/calculadoras/cobertura-de-estoque">Cobertura</a>).</li><li>O OTD de expedição mede a saída até o prazo (corte/janela). O OTD e o OTIF de entrega medem a chegada no cliente, com as confirmações registradas em <a href="#/gestao/transportes">Transportes</a>.</li></ul></section></article>`,
     };
   }
 
@@ -811,7 +828,7 @@ export function criarGestao(n: Nucleo) {
       html:
         cabecalho("Exportações", "Planilhas (CSV com ponto e vírgula, abre no Excel e similares) e PDF pela impressão do navegador.", [["/", "Início"]]) +
         faixaDemo() +
-        `<div class="grade g2"><section class="cartao"><h2>${ic("Sheet")} Planilhas</h2><ul class="lista">${item("movimentacoes", "Todas as movimentações", "Histórico completo de entradas, saídas, transferências e ajustes.")}${item("posicao", "Posição de estoque", "Saldo atual por endereço.")}${item("recebimentos", "Recebimentos", "Todas as chegadas e conferências.")}${item("expedicoes", "Pedidos e expedições", "Prazos, romaneios e pontualidade.")}${item("ocorrencias", "Ocorrências", "Divergências, rupturas, atrasos e soluções.")}${item("giro", "Giro e cobertura (últimos 90 dias)", "Por produto.")}</ul></section>
+        `<div class="grade g2"><section class="cartao"><h2>${ic("Sheet")} Planilhas</h2><ul class="lista">${item("movimentacoes", "Todas as movimentações", "Histórico completo de entradas, saídas, transferências e ajustes.")}${item("posicao", "Posição de estoque", "Saldo atual por endereço.")}${item("recebimentos", "Recebimentos", "Todas as chegadas e conferências.")}${item("expedicoes", "Pedidos e expedições", "Prazos, romaneios e pontualidade.")}${item("ocorrencias", "Ocorrências", "Divergências, rupturas, atrasos e soluções.")}${item("entregas", "Entregas e custos de transporte", "Prazos, confirmações e custos por entrega.")}${item("devolucoes", "Devoluções", "Motivo, itens e destino (estoque ou avaria).")}${item("giro", "Giro e cobertura (últimos 90 dias)", "Por produto.")}</ul></section>
         <section class="cartao"><h2>${ic("FileText")} PDF</h2><p>Abra um relatório ou modelo e use <b>Imprimir / PDF</b>. Na janela de impressão, escolha “Salvar como PDF”.</p><ul class="lista"><li>${ic("FileChartColumn")}<a href="#/relatorios/operacionais">Relatórios operacionais</a></li><li>${ic("ChartPie")}<a href="#/relatorios/gerenciais">Relatório gerencial</a></li><li>${ic("FileText")}<a href="#/ferramentas/modelos">Modelos de documentos</a></li></ul><h2 style="margin-top:16px">${ic("Save")} Backup completo</h2><p class="suave">Todos os dados (gestão, histórico de cálculos e progresso) em um arquivo: <a href="#/configuracoes">Configurações</a>.</p></section></div>`,
     };
   }
@@ -827,8 +844,17 @@ export function criarGestao(n: Nucleo) {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
+  // ---------------------------------------------------------------- fase 2 (transportes, distribuição, planejamento, ferramentas de gestão)
+  const fase2 = criarFase2({
+    esc, ic, cabecalho, campo, entrada, selecao, opt, botaoEnviar, erroForm, tabela, abas, selo, faixaDemo, semPermissaoRegistro, dt, num, prazoTxt,
+    aplicar: (r, form, msg, ir) => aplicar(r, form, msg, ir),
+    ctx, base: () => base, linhasItens, lerItens, cartaoKpi, lerPeriodo, formPeriodo, cabecDoc, tiposOco: TIPOS_OCO, pode: n.pode, aviso, render: n.render,
+  });
+
   // ---------------------------------------------------------------- roteamento
   function pagina(chave: string, sub: string, params: URLSearchParams): { html: string; titulo?: string } | null {
+    const f2 = fase2.pagina(chave, sub, params);
+    if (f2) return f2;
     switch (chave) {
       case "estoques":
         return paginaEstoques(sub, params);
@@ -907,6 +933,7 @@ export function criarGestao(n: Nucleo) {
   function aoEnviar(form: HTMLFormElement): boolean {
     const tipo = form.dataset.gform;
     if (!tipo) return false;
+    if (fase2.aoEnviar(form)) return true;
     const f = new FormData(form);
     const s = (k: string) => String(f.get(k) ?? "");
     const id = form.dataset.id ?? "";
@@ -1014,6 +1041,7 @@ export function criarGestao(n: Nucleo) {
   }
 
   function aoMudar(el: HTMLElement) {
+    if (fase2.aoMudar(el)) return true;
     // Tipo de movimentação muda os endereços pedidos.
     if (el instanceof HTMLSelectElement && el.name === "tipo" && el.closest('[data-gform="movimento"]') && !el.closest("[data-voltar]")) {
       location.hash = `/gestao/estoques/movimentacoes?tipo=${el.value}`;
@@ -1034,6 +1062,7 @@ export function criarGestao(n: Nucleo) {
   }
 
   const acoes: Record<string, (el: HTMLElement) => void> = {
+    ...fase2.acoes,
     "g-demo": () => {
       if (!n.pode("gestao:registrar")) return;
       base = gerarDemo(new Date(), n.novoId);

@@ -23,7 +23,7 @@ export type Produto = {
 export type Endereco = { id: Id; codigo: string; rua: string; predio: string; nivel: string; posicao: string; ativo: boolean };
 
 export type TipoMovimento = "entrada" | "saida" | "transferencia" | "ajuste-mais" | "ajuste-menos";
-export type OrigemMovimento = { tipo: "manual" | "recebimento" | "expedicao" | "inventario"; id?: Id; documento?: string };
+export type OrigemMovimento = { tipo: "manual" | "recebimento" | "expedicao" | "inventario" | "devolucao"; id?: Id; documento?: string };
 
 /** Movimentação de estoque: registro imutável. O saldo é sempre a soma do histórico. */
 export type Movimento = {
@@ -112,7 +112,8 @@ export type Romaneio = {
   usuario: string;
 };
 
-export type TipoOcorrencia = "avaria" | "falta" | "sobra" | "divergencia-documental" | "ruptura" | "atraso" | "outro";
+export type TipoOcorrencia = "avaria" | "falta" | "sobra" | "divergencia-documental" | "ruptura" | "atraso" | "extravio" | "recusa" | "devolucao" | "outro";
+export type RefOcorrencia = "recebimento" | "expedicao" | "estoque" | "inventario" | "entrega" | "devolucao";
 export type Ocorrencia = {
   id: Id;
   numero: string;
@@ -120,7 +121,7 @@ export type Ocorrencia = {
   tipo: TipoOcorrencia;
   descricao: string;
   produtoId?: Id;
-  ref?: { tipo: "recebimento" | "expedicao" | "estoque" | "inventario"; id: Id };
+  ref?: { tipo: RefOcorrencia; id: Id };
   situacao: "aberta" | "resolvida";
   resolucao?: string;
   usuario: string;
@@ -143,6 +144,73 @@ export type Auditoria = { data: string; usuario: string; acao: string; detalhe: 
 
 export type ChecklistExecucao = { id: Id; modelo: string; data: string; referencia: string; marcados: number[]; observacao: string; usuario: string };
 
+// ---------------------------------------------------------------- Fase 2: transportes, distribuição, planejamento, ferramentas de gestão
+export type Modal = "rodoviario" | "maritimo" | "aereo" | "outro";
+export type Transportadora = { id: Id; nome: string; cnpj?: string; contato?: string; modal: Modal; propria: boolean; ativo: boolean };
+export type Veiculo = { id: Id; identificacao: string; tipo: string; capacidadeKg: number; transportadoraId: Id; ativo: boolean };
+export type CustoEntrega = { frete: number; pedagio: number; outros: number };
+/** Entrega: do momento em que a carga sai até a confirmação no destino (base do OTD/OTIF de entrega). */
+export type Entrega = {
+  id: Id;
+  numero: string;
+  data: string;
+  romaneioId?: Id;
+  pedidos: Id[];
+  destino: string;
+  transportadoraId: Id;
+  veiculoId?: Id;
+  /** Data e hora combinadas com o cliente (hora local, como digitada). */
+  prazoEntrega: string;
+  pesoKg?: number;
+  distanciaKm?: number;
+  custo: CustoEntrega;
+  situacao: "em-transito" | "entregue" | "nao-entregue";
+  entregueEm?: string;
+  /** Entregue completo e sem avaria (o "in full" do OTIF). */
+  completa?: boolean;
+  recebedor?: string;
+  observacao?: string;
+  usuario: string;
+};
+export type DestinoDevolucao = "estoque" | "avaria";
+export type Devolucao = {
+  id: Id;
+  numero: string;
+  data: string;
+  entregaId?: Id;
+  pedidoId?: Id;
+  cliente: string;
+  motivo: "avaria" | "erro-de-separacao" | "recusa" | "desistencia" | "outro";
+  itens: ItemQtd[];
+  destino: DestinoDevolucao;
+  enderecoId?: Id;
+  observacao?: string;
+  usuario: string;
+};
+export type IndicadorMeta = "otd-expedicao" | "otd-entrega" | "otif" | "acuracidade" | "ruptura" | "ocupacao" | "custo-por-entrega";
+export type Meta = { indicador: IndicadorMeta; alvo: number; tolerancia: number };
+/** Quanto a equipe consegue fazer por dia (informado pelo gestor). */
+export type Capacidade = { expedicoesDia: number; recebimentosDia: number; entregasDia: number };
+export type Acao = {
+  id: Id;
+  numero: string;
+  data: string;
+  oque: string;
+  porque: string;
+  onde: string;
+  quem: string;
+  quando: string;
+  como: string;
+  quanto?: number;
+  situacao: "a-fazer" | "em-andamento" | "concluida" | "cancelada";
+  ocorrenciaId?: Id;
+  origem?: string;
+  concluidaEm?: string;
+  usuario: string;
+};
+export type TipoAnalise = "abc" | "ishikawa" | "pdca" | "swot" | "gut";
+export type Analise = { id: Id; tipo: TipoAnalise; titulo: string; data: string; conteudo: Record<string, unknown>; usuario: string };
+
 export type Base = {
   categorias: Categoria[];
   produtos: Produto[];
@@ -156,6 +224,14 @@ export type Base = {
   ocorrencias: Ocorrencia[];
   inventarios: Inventario[];
   checklists: ChecklistExecucao[];
+  transportadoras: Transportadora[];
+  veiculos: Veiculo[];
+  entregas: Entrega[];
+  devolucoes: Devolucao[];
+  metas: Meta[];
+  capacidade?: Capacidade;
+  acoes: Acao[];
+  analises: Analise[];
   auditoria: Auditoria[];
   seq: Record<string, number>;
   /** true quando a base foi criada com dados de demonstração (fictícios). */
@@ -175,6 +251,13 @@ export const BASE_VAZIA: Base = {
   ocorrencias: [],
   inventarios: [],
   checklists: [],
+  transportadoras: [],
+  veiculos: [],
+  entregas: [],
+  devolucoes: [],
+  metas: [],
+  acoes: [],
+  analises: [],
   auditoria: [],
   seq: {},
   demo: false,

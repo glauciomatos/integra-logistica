@@ -1,6 +1,27 @@
 # Status do projeto
 
-Atualizado em 15/12/2026 · **Etapas 1 a 7 concluídas no app HTML.** Próximo: publicar (precisa de autorização) e a fase 2.
+Atualizado em 18/12/2026 · **Etapas 1 a 7 e fase 2 (transportes, distribuição, planejamento e ferramentas de gestão) concluídas no app HTML.** Próximo: publicar (precisa de autorização) e o assistente de IA (precisa de API configurada).
+
+## Fase 2 — transportes, distribuição, planejamento e ferramentas de gestão (18/12/2026)
+- **Transportes** (`src/lib/gestao/transportes.ts`): transportadoras (modal, frota própria, CNPJ validado) e veículos
+  (placa no rodoviário, capacidade), inativados e nunca excluídos; entrega criada a partir do romaneio (herda pedidos,
+  destino e peso) ou avulsa; bloqueio de peso acima da capacidade; confirmação no destino (no prazo? completa?) com
+  ocorrência automática de atraso, falta ou avaria; não entrega (recusa, extravio); correção de custo com aprovação e
+  auditoria; OTD e OTIF de entrega e custo por entrega, kg e km pelas calculadoras; resumo por transportadora.
+- **Distribuição** (`distribuicao.ts`): etapa de cada pedido de ponta a ponta (expedição → transporte → entrega),
+  filtro por etapa, devoluções limitadas ao que foi enviado (em bom estado voltam ao estoque com movimento de origem
+  "devolução"; avariadas ficam fora do saldo), ocorrência automática e taxa de devolução.
+- **Planejamento operacional** (`planejamento.ts`): metas por indicador com tolerância (definidas só por quem aprova;
+  a plataforma não sugere valores), carga × capacidade dos próximos 7 dias com gargalos e atrasados, plano de ação
+  5W2H ligado às ocorrências, com fluxo a fazer → em andamento → concluída e cancelamento com aprovação.
+- **Ferramentas de gestão** (`ferramentas.ts`): curva ABC (cortes ajustáveis; pode usar as saídas do estoque), matriz
+  GUT, Ishikawa (6M), PDCA e SWOT, salvas com conteúdo saneado e referência bibliográfica; o 5W2H é o plano de ação.
+- Integração: relatório gerencial com OTD de entrega, OTIF, custo de transporte e taxa de devolução; planilhas de
+  entregas e devoluções em Exportações; dashboard mostra entregas em trânsito, ações atrasadas e gargalos; a
+  demonstração fictícia ganhou transportadoras, barco de apoio, 5 entregas, 2 devoluções, metas, ações e análises.
+- Testes: 22 testes unitários novos (`tests/unit/fase2.test.ts`, total 153) e 5 testes de interface novos
+  (`tests/html/fase2.spec.ts`) mais um de celular sem rolagem lateral (total 38). Lint e tipos sem erros.
+- Pendente na fase 2: laboratório de simulações ampliado e assistente de IA (pendente de API configurada).
 
 ## Etapa 7 — versão instalável e pacote para publicação
 - PWA gerada por `npm run html` em `dist-pwa/`: manifesto (nome, ícones 192/512, tela cheia), service worker com cache
@@ -125,7 +146,7 @@ refletida no menu, dados da empresa com validação de CNPJ, gaveta e navegaçã
 
 ## Funcionalidades pendentes
 - Publicação (aguarda autorização e escolha da hospedagem).
-- Fase 2: transportes, distribuição, compras completo, planejamento, ferramentas de gestão, assistente de IA.
+- Assistente de IA (pendente de API configurada) e aviso de envio no recebimento (linha 45 da matriz).
 - Telas de gestão na versão Next.js com PostgreSQL (as regras de `src/lib/gestao` já servem às duas).
 - Trilhas de outras áreas (estoques, transportes, compras) dependem de material de base.
 - Progresso de aprendizagem por usuário no servidor (hoje fica no aparelho).

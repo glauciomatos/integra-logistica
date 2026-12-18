@@ -49,6 +49,11 @@ dados compartilhados nessa versão: isso fica com a versão Next.js + PostgreSQL
 - `html-app/gestao.ts`: telas de estoque, armazenagem, compras, recebimento, expedição, ocorrências, checklists, modelos de
   documentos e relatórios. Recebe do `app.ts` um núcleo (escape, ícones, cabeçalho, permissões, usuário) e guarda a base de
   gestão em `localStorage` (`integra-logistica:gestao:v1`), separada do estado do app. O backup exporta e importa as duas.
+- `html-app/gestao-fase2.ts`: telas da fase 2 (transportes, distribuição, planejamento operacional e ferramentas de
+  gestão). Recebe de `gestao.ts` os auxiliares de tela (campos, tabelas, aplicar resultado), para não repetir código.
+- Fase 2 em `src/lib/gestao`: `transportes.ts` (cadastros, entregas, custos, OTD/OTIF de entrega), `distribuicao.ts`
+  (etapa do pedido, devoluções), `planejamento.ts` (metas, carga × capacidade, plano de ação 5W2H) e `ferramentas.ts`
+  (ABC, GUT, Ishikawa, PDCA, SWOT). Tudo puro e testado; a mesma `Base` e o mesmo backup.
 - `src/lib/gestao`: regras puras (as mesmas que a versão com servidor usará sobre o PostgreSQL), relatórios, demonstração
   e saneamento. O saldo é derivado do histórico; não existe campo de saldo para ficar inconsistente.
 - Permissões aplicadas nas regras (`Contexto.podeRegistrar/podeAprovar`) e na interface. No arquivo único elas organizam

@@ -23,6 +23,10 @@ import {
   separarPedido,
 } from "./regras";
 import { BASE_VAZIA, type Base, type Contexto, type Resultado } from "./tipos";
+import { confirmarEntrega, registrarEntrega, salvarTransportadora, salvarVeiculo } from "./transportes";
+import { registrarDevolucao } from "./distribuicao";
+import { salvarAcao, salvarCapacidade, salvarMeta, mudarSituacaoAcao } from "./planejamento";
+import { itensABCdoEstoque, salvarAnalise } from "./ferramentas";
 
 export function gerarDemo(agora: Date, novoId: () => string): Base {
   let base: Base = structuredClone(BASE_VAZIA);
@@ -103,15 +107,36 @@ export function gerarDemo(agora: Date, novoId: () => string): Base {
     em(diasAtras, 9);
     ok(separarPedido(base, ctx(), p), "separar");
     em(diasAtras, 11);
-    ok(conferirPedido(base, ctx(), p, { conferido: itens, volumes }), "conferir");
+    ok(conferirPedido(base, ctx(), p, { conferido: itens, volumes, pesoKg: itens.reduce((t, i) => t + i.quantidade * (base.produtos.find((x) => x.id === i.produtoId)?.pesoKg ?? 0), 0) }), "conferir");
     em(diasAtras, horaSaida);
-    ok(emitirRomaneio(base, ctx(), { pedidoIds: [p], transportadora: "Transportes Maré (fictícia)", placa: "ABC1D23", motorista: "Motorista de demonstração", lacre: `L-${1000 + diasAtras}` }), "romaneio");
+    const rom = ok(emitirRomaneio(base, ctx(), { pedidoIds: [p], transportadora: "Transportes Maré (fictícia)", placa: "ABC1D23", motorista: "Motorista de demonstração", lacre: `L-${1000 + diasAtras}` }), "romaneio");
+    return { pedido: p, romaneio: rom };
   };
-  expedir(40, "Plataforma P-01 (fictícia)", [{ produtoId: diesel, quantidade: 3 }, { produtoId: cimento, quantidade: 10 }], 18, 16, 4);
-  expedir(33, "Plataforma P-02 (fictícia)", [{ produtoId: oxi, quantidade: 1 }, { produtoId: acet, quantidade: 1 }, { produtoId: filtro, quantidade: 12 }], 18, 17, 3);
-  expedir(26, "Plataforma P-01 (fictícia)", [{ produtoId: tinta, quantidade: 6 }, { produtoId: luva, quantidade: 10 }], 18, 19, 2); // saiu depois da janela
-  expedir(12, "Plataforma P-03 (fictícia)", [{ produtoId: tubo, quantidade: 8 }, { produtoId: filtro, quantidade: 10 }, { produtoId: cimento, quantidade: 14 }], 18, 15, 6);
-  expedir(5, "Plataforma P-02 (fictícia)", [{ produtoId: diesel, quantidade: 2 }, { produtoId: luva, quantidade: 12 }], 18, 16, 3);
+  // --- transportes (fase 2): caminhão até o porto e barco de apoio até as plataformas
+  em(70, 9);
+  const tMare = ok(salvarTransportadora(base, ctx(), { nome: "Transportes Maré (fictícia)", modal: "rodoviario", propria: false, contato: "operacao@exemplo.invalid" }), "transportadora");
+  const tApoio = ok(salvarTransportadora(base, ctx(), { nome: "Apoio Marítimo Atlântico (fictícia)", modal: "maritimo", propria: false }), "transportadora");
+  ok(salvarVeiculo(base, ctx(), { identificacao: "ABC1D23", tipo: "Caminhão toco", capacidadeKg: 6000, transportadoraId: tMare }), "veículo");
+  const barco = ok(salvarVeiculo(base, ctx(), { identificacao: "BARCO-APOIO-01", tipo: "Barco de apoio", capacidadeKg: 400000, transportadoraId: tApoio }), "veículo");
+  /** Entrega pelo barco: sai na janela e chega no dia seguinte às 10h (prazo combinado). */
+  const entregar = (exp: { romaneio: string }, diasAtras: number, custo: number, chegada?: { hora: number; completa: boolean; problema?: "avaria" | "falta"; obs?: string }) => {
+    const e = ok(registrarEntrega(base, ctx(), { romaneioId: exp.romaneio, transportadoraId: tApoio, veiculoId: barco, prazoEntrega: prazo(diasAtras - 1, 10), distanciaKm: 120, custo: { frete: custo, pedagio: 0, outros: 180 } }), "entrega");
+    if (!chegada) return e;
+    em(diasAtras - 1, chegada.hora + 1);
+    ok(confirmarEntrega(base, ctx(), e, { entregueEm: prazo(diasAtras - 1, chegada.hora), completa: chegada.completa, recebedor: "Almoxarife da plataforma (fictício)", problema: chegada.problema, observacao: chegada.obs }), "confirmar entrega");
+    return e;
+  };
+  entregar(expedir(40, "Plataforma P-01 (fictícia)", [{ produtoId: diesel, quantidade: 3 }, { produtoId: cimento, quantidade: 10 }], 18, 16, 4), 40, 2800, { hora: 9, completa: true });
+  entregar(expedir(33, "Plataforma P-02 (fictícia)", [{ produtoId: oxi, quantidade: 1 }, { produtoId: acet, quantidade: 1 }, { produtoId: filtro, quantidade: 12 }], 18, 17, 3), 33, 2650, { hora: 14, completa: true }); // chegou depois do prazo
+  const exp26 = expedir(26, "Plataforma P-01 (fictícia)", [{ produtoId: tinta, quantidade: 6 }, { produtoId: luva, quantidade: 10 }], 18, 19, 2); // saiu depois da janela
+  const ent26 = entregar(exp26, 26, 2700, { hora: 9, completa: false, problema: "avaria", obs: "Um galão de tinta chegou amassado e vazando." });
+  em(24, 10);
+  ok(registrarDevolucao(base, ctx(), { pedidoId: exp26.pedido, entregaId: ent26, motivo: "avaria", itens: [{ produtoId: tinta, quantidade: 1 }], destino: "avaria", observacao: "Galão retornou no barco e foi separado para descarte." }), "devolução avaria");
+  ok(registrarDevolucao(base, ctx(), { pedidoId: exp26.pedido, entregaId: ent26, motivo: "desistencia", itens: [{ produtoId: luva, quantidade: 2 }], destino: "estoque", enderecoId: enderecos["A-01-01-02"]!, observacao: "Plataforma devolveu 2 caixas lacradas." }), "devolução estoque");
+  entregar(expedir(12, "Plataforma P-03 (fictícia)", [{ produtoId: tubo, quantidade: 8 }, { produtoId: filtro, quantidade: 10 }, { produtoId: cimento, quantidade: 14 }], 18, 15, 6), 12, 3100, { hora: 8, completa: true });
+  const exp5 = expedir(5, "Plataforma P-02 (fictícia)", [{ produtoId: diesel, quantidade: 2 }, { produtoId: luva, quantidade: 12 }], 18, 16, 3);
+  em(5, 17);
+  ok(registrarEntrega(base, ctx(), { romaneioId: exp5.romaneio, transportadoraId: tApoio, veiculoId: barco, prazoEntrega: prazo(-1, 10), distanciaKm: 120, custo: { frete: 2750, pedagio: 0, outros: 180 } }), "entrega em trânsito"); // barco aguardando tempo bom
 
   // --- pedido com ruptura (pediu mais cilindros de oxigênio do que havia)
   em(3, 8);
@@ -129,7 +154,7 @@ export function gerarDemo(agora: Date, novoId: () => string): Base {
   ok(concluirInventario(base, ctx(), inv), "concluir inventário");
 
   // --- ocorrência resolvida e trabalho em aberto para hoje
-  const avaria = base.ocorrencias.find((o) => o.tipo === "avaria");
+  const avaria = base.ocorrencias.find((o) => o.tipo === "avaria" && o.ref?.tipo === "recebimento");
   if (avaria) {
     em(56, 10);
     ok(resolverOcorrencia(base, ctx(), avaria.id, "Fornecedor emitiu nota de devolução dos 2 sacos avariados."), "resolver");
@@ -140,6 +165,22 @@ export function gerarDemo(agora: Date, novoId: () => string): Base {
   const pc3 = ok(criarPedidoCompra(base, ctx(), { fornecedorId: fCosta, previsao: dataLocal(agora), itens: [{ produtoId: oxi, quantidade: 6 }, { produtoId: cimento, quantidade: 30 }] }), "PC3");
   ok(criarRecebimento(base, ctx(), { fornecedorId: fCosta, pedidoId: pc3, nfNumero: "15977", itensNF: [{ produtoId: oxi, quantidade: 6 }, { produtoId: cimento, quantidade: 30 }], enderecoId: enderecos["B-01-01-02"]! }), "REC3");
   ok(criarPedidoSaida(base, ctx(), { cliente: "Plataforma P-01 (fictícia)", prazo: prazo(-1, 18), itens: [{ produtoId: diesel, quantidade: 1 }, { produtoId: tinta, quantidade: 2 }] }), "pedido aberto");
+
+  // --- planejamento (metas e capacidade de demonstração) e plano de ação
+  em(60, 8);
+  for (const [indicador, alvo, tolerancia] of [["otd-expedicao", 95, 5], ["otd-entrega", 95, 5], ["otif", 90, 5], ["acuracidade", 98, 2], ["ruptura", 5, 5], ["custo-por-entrega", 3000, 300]] as const) ok(salvarMeta(base, ctx(), { indicador, alvo, tolerancia }), "meta");
+  ok(salvarCapacidade(base, ctx(), { expedicoesDia: 2, recebimentosDia: 1, entregasDia: 2 }), "capacidade");
+  em(25, 9);
+  const atraso = base.ocorrencias.find((o) => o.tipo === "atraso" && o.ref?.tipo === "expedicao");
+  const a1 = ok(salvarAcao(base, ctx(), { oque: "Antecipar o corte da separação para 14h nos dias de janela do barco", porque: "Pedido saiu depois da janela e perdeu o barco", onde: "Expedição", quem: "Líder da expedição (fictício)", quando: dataLocal(new Date(agora.getFullYear(), agora.getMonth(), agora.getDate() - 18)), como: "Publicar o horário de corte no quadro e conferir os pedidos às 13h", ocorrenciaId: atraso?.id, origem: "Ocorrência de atraso" }), "ação");
+  em(18, 15);
+  ok(mudarSituacaoAcao(base, ctx(), a1, "concluida"), "concluir ação");
+  em(23, 10);
+  ok(salvarAcao(base, ctx(), { oque: "Trocar a embalagem dos galões de tinta por caixa com berço", porque: "Galão chegou amassado e vazando na plataforma", onde: "Expedição e transporte marítimo", quem: "Analista de logística (fictício)", quando: dataLocal(new Date(agora.getFullYear(), agora.getMonth(), agora.getDate() + 5)), como: "Cotar caixas com berço e testar em 3 envios", quanto: 450, origem: "Ishikawa: avaria no transporte" }), "ação");
+  ok(salvarAnalise(base, ctx(), { tipo: "ishikawa", titulo: "Avaria de galões no transporte marítimo", conteudo: { problema: "Galões de tinta chegam avariados na plataforma", causas: { metodo: ["Galões empilhados sem calço"], maquina: ["Guindaste do barco com movimento brusco"], material: ["Embalagem sem proteção lateral"], maoDeObra: ["Equipe nova no carregamento"], meioAmbiente: ["Mar agitado na travessia"], medida: ["Sem checklist de amarração da carga"] }, causaRaiz: "Embalagem sem proteção lateral e carga sem calço" } }), "ishikawa");
+  em(0, 7);
+  const abc = itensABCdoEstoque(base, { inicio: dataLocal(new Date(agora.getFullYear(), agora.getMonth(), agora.getDate() - 89)), fim: dataLocal(agora) });
+  if (abc.length) ok(salvarAnalise(base, ctx(), { tipo: "abc", titulo: "Curva ABC das saídas (90 dias, em quantidade)", conteudo: { itens: abc, a: 80, b: 95, base: "saídas do estoque" } }), "abc");
 
   return { ...base, demo: true };
 }

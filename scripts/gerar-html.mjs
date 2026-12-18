@@ -21,7 +21,7 @@ const temas = globais.slice(ini, fimTemas) + blocoAuto[0];
 // 2) Ícones Lucide usados (somente os necessários, embutidos como SVG)
 const kebab = (n) => n.replace(/([a-z0-9])([A-Z])/g, "$1-$2").replace(/([a-zA-Z])(\d)/g, "$1-$2").toLowerCase();
 const fontes = readdirSync(resolve(raiz, "html-app")).filter((f) => f.endsWith(".ts") && !f.includes(".gerado")).map((f) => ler(`html-app/${f}`)).join("\n") + ler("src/lib/navegacao.ts");
-const nomes = new Set(["Circle", ...[...fontes.matchAll(/"([A-Z][A-Za-z0-9]+)"/g)].map((m) => m[1])]);
+const nomes = new Set(["Circle", ...[...fontes.matchAll(/"([A-Z][A-Za-z0-9]*)"/g)].map((m) => m[1])]);
 const icones = {};
 for (const nome of [...nomes].sort()) {
   const arq = resolve(raiz, "node_modules/lucide-react/dist/esm/icons", `${kebab(nome)}.mjs`);

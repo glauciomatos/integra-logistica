@@ -110,10 +110,14 @@ test("perfil de demonstração muda o menu e bloqueia módulos fora do perfil", 
   await expect(page.locator("#conteudo")).toContainText("não usa este módulo");
 });
 
-test("módulo futuro mostra 'em breve' sem dados simulados", async ({ page }) => {
-  await abrir(page, "#/gestao/transportes");
-  await expect(page.locator("#conteudo")).toContainText("ainda não foi construído (Fase 2)");
-  await expect(page.locator("#conteudo")).toContainText("nada aqui simula dados");
+test("todos os módulos do menu funcionam no HTML (nenhum 'em breve')", async ({ page }) => {
+  await abrir(page);
+  await expect(page.locator("#menu")).not.toContainText("Fase 2");
+  await expect(page.locator("#menu")).not.toContainText("Etapa");
+  for (const hash of ["#/gestao/transportes", "#/gestao/distribuicao", "#/gestao/planejamento", "#/ferramentas/gestao"]) {
+    await page.goto(page.url().split("#")[0] + hash);
+    await expect(page.locator("#conteudo")).not.toContainText("ainda não foi construído");
+  }
 });
 
 test("busca no cabeçalho", async ({ page }) => {
@@ -126,9 +130,10 @@ test("busca no cabeçalho", async ({ page }) => {
 
 test("notificações: contador e marcar como lidas", async ({ page }) => {
   await abrir(page);
-  await expect(page.locator(".contador")).toHaveText("4");
+  await expect(page.locator(".contador")).toHaveText("5");
   await page.getByRole("button", { name: /Notificações/ }).click();
   await expect(page.locator("#painel-notificacoes")).toContainText("Calculadoras disponíveis");
+  await expect(page.locator("#painel-notificacoes")).toContainText("Fase 2 disponível");
   await page.locator("#painel-notificacoes").getByRole("button", { name: "Marcar como lidas" }).click();
   await expect(page.locator(".contador")).toHaveCount(0);
 });

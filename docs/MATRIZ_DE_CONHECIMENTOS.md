@@ -67,7 +67,9 @@ Materiais em `docs/referencias/materiais/` (cópias; os originais não são alte
 - M3: documentos do fornecedor (pedido × nota) → comparação nota × pedido no recebimento, chave da NF-e validada,
   recebimento manual × automático (lição e simulação), checklist de segurança na doca.
 - M4: estudo de caso → dois estudos com rubrica e a demonstração da gestão inspirada no cenário offshore.
-- Linha 45 (aviso de envio) e transportes/distribuição continuam na fase 2.
+- Fase 2 (18/12/2026): transportes, distribuição, planejamento e ferramentas de gestão implementados com literatura
+  complementar citada (os materiais não tratam desses temas); a demonstração continua no cenário offshore do M4.
+- Linha 45 (aviso de envio) continua pendente.
 
 ## Lacunas
 Os materiais não trazem giro, cobertura, estoque de segurança, ponto de pedido, lote econômico, acuracidade,

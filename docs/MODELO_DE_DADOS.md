@@ -30,6 +30,15 @@ pedidos de saída (prazo, separação por endereço, volumes, ruptura), romaneio
 sistema × contado), execuções de checklist, auditoria e sequências de numeração. As mesmas entidades serão tabelas
 no PostgreSQL com `empresa_id` quando a versão com servidor for publicada.
 
+## Fase 2 no app HTML (implementado em `src/lib/gestao/tipos.ts`)
+`Base` ganhou: transportadoras (modal, própria, ativo), veículos (identificação, tipo, capacidade em kg, transportadora),
+entregas (romaneio, pedidos, destino, prazo combinado, peso, distância, custo frete/pedágio/outros, situação
+em trânsito/entregue/não entregue, entregue em, completa, recebedor), devoluções (pedido, entrega, motivo, itens,
+destino estoque/avaria, endereço), metas (indicador, alvo, tolerância), capacidade diária, ações 5W2H (o quê, por quê,
+onde, quem, quando, como, quanto, situação, ocorrência ligada) e análises (ABC, GUT, Ishikawa, PDCA, SWOT, com conteúdo
+saneado por tipo). Movimentos ganharam a origem "devolução"; ocorrências, os tipos extravio, recusa e devolução e as
+referências entrega e devolução.
+
 ## Próximas etapas (planejado)
 Cadastros (produto com densidade, classe e nº ONU, FDS; categoria; unidade de carga; fornecedor; cliente; transportadora; veículo),
 armazenagem (armazém, doca, endereço com limite de peso, LPN), estoque (saldo, movimentação, inventário),
