@@ -1,6 +1,6 @@
 // Service worker da versão instalável: guarda o app no aparelho para abrir sem internet.
 // Os dados do usuário continuam no localStorage do navegador; nada é enviado para servidor.
-const CACHE = "integra-logistica-e82448df0565";
+const CACHE = "integra-logistica-c8577d0be09f";
 const ARQUIVOS = ["./", "./index.html", "./manifest.webmanifest", "./icone.svg", "./icone-192.png", "./icone-512.png"];
 
 self.addEventListener("install", (ev) => {
