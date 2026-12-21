@@ -2,6 +2,13 @@
 
 Atualizado em 18/12/2026 · **Etapas 1 a 7 e fase 2 (transportes, distribuição, planejamento e ferramentas de gestão) concluídas no app HTML.** Próximo: publicar (precisa de autorização) e o assistente de IA (precisa de API configurada).
 
+## Publicação (21/12/2026)
+
+- Versão em arquivo único publicada no GitHub Pages (ramo `gh-pages`): glauciomatos.github.io/integra-logistica.
+- O perfil **Administrador** foi retirado da versão pública: sem servidor não há usuários nem conteúdos para administrar. Perfil padrão: **Gestor**; um perfil "administrador" salvo antes é convertido para Gestor. *Configurações* (aparência e backup) ficou visível para todos os perfis.
+- Materiais de referência das aulas (slides e gabarito) removidos do repositório e do histórico; ficam fora do controle de versão.
+- Testes: 153 unitários e 39 de interface passando.
+
 ## Fase 2 — transportes, distribuição, planejamento e ferramentas de gestão (18/12/2026)
 - **Transportes** (`src/lib/gestao/transportes.ts`): transportadoras (modal, frota própria, CNPJ validado) e veículos
   (placa no rodoviário, capacidade), inativados e nunca excluídos; entrega criada a partir do romaneio (herda pedidos,

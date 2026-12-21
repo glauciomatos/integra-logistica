@@ -105,7 +105,8 @@ test("perfil de demonstração muda o menu e bloqueia módulos fora do perfil", 
   await expect(page.locator(".usuario")).toContainText("Maria Silva <b>x</b>"); // texto escapado, não HTML
   await expect(page.locator(".usuario .avatar")).toHaveText("MS");
   await expect(page.locator("#menu")).not.toContainText("Gestão logística");
-  await expect(page.locator("#menu")).not.toContainText("Administração");
+  await expect(page.locator("#menu")).not.toContainText("Perfis e permissões");
+  await expect(page.locator("#menu")).toContainText("Configurações"); // backup e aparência valem para todos
   await page.goto(page.url().split("#")[0] + "#/gestao/estoques");
   await expect(page.locator("#conteudo")).toContainText("não usa este módulo");
 });
@@ -154,4 +155,19 @@ test("backup: exportar, apagar e importar", async ({ page }) => {
   await page.locator("#importar").setInputFiles(caminho!);
   await page.goto(page.url().split("#")[0] + "#/");
   await expect(page.getByRole("region", { name: "Ferramentas favoritas" })).toContainText("Lead time");
+});
+
+test("versão pública não oferece o perfil Administrador e converte o antigo para Gestor", async ({ page }) => {
+  await abrir(page, "#/configuracoes");
+  const opcoes = await page.getByLabel("Perfil", { exact: true }).locator("option").allTextContents();
+  expect(opcoes).toEqual(["Gestor", "Profissional de logística", "Estudante"]);
+  await expect(page.locator(".usuario")).toContainText("Gestor");
+  await expect(page.locator("#menu")).not.toContainText("Usuários");
+  await page.evaluate(() => {
+    const e = JSON.parse(localStorage.getItem("integra-logistica:v1") ?? "{}");
+    localStorage.setItem("integra-logistica:v1", JSON.stringify({ ...e, versao: 1, perfil: { nome: "Antigo Admin", papel: "administrador" } }));
+  });
+  await page.reload();
+  await expect(page.locator(".usuario")).toContainText("Gestor");
+  await expect(page.locator(".usuario")).not.toContainText("Administrador");
 });

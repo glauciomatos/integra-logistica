@@ -114,7 +114,7 @@ const TEMAS: { id: Estado["tema"]; nome: string; cores: string[] }[] = [
 const PADRAO: Estado = {
   versao: 1,
   tema: "marinho-claro",
-  perfil: { nome: "Usuário de demonstração", papel: "administrador" },
+  perfil: { nome: "Usuário de demonstração", papel: "gestor" },
   favoritos: [],
   historico: [],
   lidas: [],
@@ -122,6 +122,8 @@ const PADRAO: Estado = {
   aprendizagem: PROGRESSO_VAZIO,
 };
 const LIMITE_HISTORICO = 200;
+/** Versão pública em arquivo único: sem perfil Administrador (não há usuários nem conteúdos para administrar sem servidor). */
+const PAPEIS_HTML: ChavePapel[] = ["gestor", "profissional", "estudante"];
 
 function texto(v: unknown, max: number) {
   return typeof v === "string" ? v.slice(0, max) : undefined;
@@ -137,7 +139,7 @@ function sanear(bruto: unknown): Estado {
   const perfil = (e.perfil && typeof e.perfil === "object" ? e.perfil : {}) as Record<string, unknown>;
   const slugs = new Set(TODAS_CALCULADORAS.map((c) => c.slug));
   const tema = TEMAS.some((t) => t.id === e.tema) ? (e.tema as Estado["tema"]) : PADRAO.tema;
-  const papel = (Object.keys(PAPEIS_PADRAO) as ChavePapel[]).includes(perfil.papel as ChavePapel) ? (perfil.papel as ChavePapel) : PADRAO.perfil.papel;
+  const papel = PAPEIS_HTML.includes(perfil.papel as ChavePapel) ? (perfil.papel as ChavePapel) : PADRAO.perfil.papel;
   const historico = Array.isArray(e.historico)
     ? e.historico
         .filter((r): r is Record<string, unknown> => !!r && typeof r === "object" && slugs.has((r as Record<string, unknown>).slug as string))
@@ -209,6 +211,7 @@ function permissoes(): readonly ChavePermissao[] {
 }
 function permitido(item: ItemMenu) {
   if (!item.permissao) return true;
+  if (item.chave === "configuracoes-empresa") return true; // aparência e backup valem para todos no app em arquivo único
   const lista = Array.isArray(item.permissao) ? item.permissao : [item.permissao];
   return lista.some((p) => permissoes().includes(p));
 }
@@ -657,7 +660,7 @@ function paginaConfiguracoes() {
   const temas = TEMAS.map(
     (t) => `<button class="opcao-tema" data-acao="tema" data-tema-id="${t.id}" aria-pressed="${estado.tema === t.id}"><span class="amostra">${t.cores.map((c) => `<i style="background:${c}"></i>`).join("")}</span><b>${esc(t.nome)}</b></button>`,
   ).join("");
-  const papeis = (Object.entries(PAPEIS_PADRAO) as [ChavePapel, { nome: string; descricao: string }][])
+  const papeis = PAPEIS_HTML.map((k) => [k, PAPEIS_PADRAO[k]] as const)
     .map(([k, p]) => `<option value="${k}"${estado.perfil.papel === k ? " selected" : ""}>${esc(p.nome)}</option>`)
     .join("");
   return (
@@ -1023,7 +1026,7 @@ document.addEventListener("submit", (ev) => {
       form.querySelector(".campo")!.classList.add("com-erro");
       return;
     }
-    if (!(papel in PAPEIS_PADRAO)) return;
+    if (!PAPEIS_HTML.includes(papel)) return;
     estado.perfil = { nome: nome.slice(0, 60), papel };
     salvar();
     render();

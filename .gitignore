@@ -51,3 +51,4 @@ next-env.d.ts
 # App HTML gerado
 /dist-html/
 /dist-pwa/
+docs/referencias/
